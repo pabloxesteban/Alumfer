@@ -275,8 +275,6 @@ O en formato split estático:
 
 ## Componente 08 — Caption Template
 
-Ver `creative/templates/caption-structure.md` para el componente completo de caption.
-
 **Referencia rápida:**
 ```
 [Primera línea — Gancho]

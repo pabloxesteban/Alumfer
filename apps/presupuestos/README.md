@@ -12,9 +12,6 @@ de una lista de botones grandes, la cantidad va con − y +, las medidas van en
 centímetros y todo lo que se usa poco queda plegado. Letra grande, botones
 grandes y palabras comunes (por ejemplo "vidrio Simple", no "Float").
 
-> Para retomar el trabajo desde cero —decisiones tomadas, pendientes y trampas ya
-> encontradas— está [`HANDOFF.md`](HANDOFF.md).
-
 > **Es de uso interno.** No se publica en alumfer.com.ar: el workflow de FTP
 > solo sube `apps/website/`. Se sirve aparte, por GitHub Pages (ver abajo).
 

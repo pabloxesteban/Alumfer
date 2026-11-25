@@ -1,19 +1,42 @@
-# Alumfer — Monorepo
+# Alumfer · website and internal tools
 
-Sistema completo de marca y presencia digital de **Alumfer**, fábrica de aberturas de aluminio a medida en Adrogué, Zona Sur GBA.
+Website and internal tools for Alumfer, my family's aluminum window and door workshop in Adrogué, Buenos Aires.
+I have designed and built every version of the site since 2015.
 
-Este repositorio contiene tres productos conectados por un design system compartido:
+**Live:** https://alumfer.com.ar · **Quoting app:** https://pabloxesteban.github.io/Alumfer/apps/presupuestos/
 
-| Producto        | Ruta                 | Qué es                                              |
-|-----------------|----------------------|-----------------------------------------------------|
-| **Website**     | `apps/website/`      | Sitio web de captación de consultas (alumfer.com.ar) |
-| **Presupuestos**| `apps/presupuestos/` | App interna para presupuestar aberturas (no se publica) |
-| **Creative OS** | `creative/`          | Sistema operativo de contenido y branding           |
-| **Design System** | `shared/`          | Fuente de verdad visual compartida                  |
+## What's in this repo
+
+| Path | What it is |
+|---|---|
+| `apps/website/` | The public site: 39 static pages (home, 6 services, 27 neighborhood pages for local search, a guides index and 4 buyer guides). Plain HTML, CSS and JavaScript; PHP for the quote form. |
+| `apps/presupuestos/` | Offline quoting app (PWA) for the workshop: pick the window type by tapping its drawing, enter sizes, and send a branded A4 PDF quote by WhatsApp or email. Works without signal on site. |
+| `services/image-generation/` | Image-generation service in strict TypeScript, with the OpenAI provider behind a small provider interface. |
+| `tools/presupuestos-pruebas/` | End-to-end tests for the quoting app (Playwright). |
+| `shared/` | Brand tokens and their documentation. |
+
+## Engineering decisions
+
+**Website**
+- No framework and no build step. The 2026 rebuild removed GSAP, ScrollTrigger, Lenis and SplitType, about 140 KB of JavaScript per page.
+- LocalBusiness, Service and FAQPage structured data on every page, plus a sitemap and llms.txt.
+- Every image is WebP.
+- GitHub Actions deploys `apps/website/` over FTPS on every push to `main`.
+
+**Quoting app**
+- Built for a non-technical user: three steps, large buttons, plain words, rarely used options folded away.
+- No framework, no build, no server: JavaScript modules, a service worker for offline use and jsPDF for the document.
+- Real prices are entered in the app and stay on the device; the repo only holds reference prices.
+- A GitHub Actions check fails if the app changes without bumping the service-worker version, so installed copies always get the update prompt.
+
+**Secrets**
+- API keys come from environment variables and repository secrets; `.env.example` lists names only.
 
 ---
 
-## Estructura del monorepo
+## Documentación (ES)
+
+### Estructura del monorepo
 
 ```
 Alumfer/
@@ -29,22 +52,19 @@ Alumfer/
 │   │   ├── docs/          (documentación técnica del sitio)
 │   │   └── tools/         (scripts de generación de landings, obsoletos)
 │   │
-│   └── presupuestos/     ← App de presupuestos (uso interno, no se publica)
+│   └── presupuestos/     ← App de presupuestos (PWA interna, GitHub Pages)
 │       ├── index.html
 │       ├── estilos.css    (pantalla)
 │       ├── impresion.css  (hoja A4 del presupuesto)
 │       ├── tokens.css     (copia sincronizada desde shared/)
 │       └── js/            (cálculo, precios, almacenamiento, documento)
 │
-├── creative/             ← Creative OS (sistema de contenido)
-│   ├── brand/            (ADN, voz, personalidad, visual, storytelling)
-│   ├── agents/           (director creativo, copywriter, guardian, estratega)
-│   ├── skills/           (instagram, video, copy)
-│   ├── workflows/        (proceso de reel, proceso de campaña)
-│   ├── templates/        (hooks, captions, briefs)
-│   ├── knowledge/        (referencias de diseño y marca)
-│   ├── analytics/        (evaluación de contenido)
-│   └── content/          (ideas y drafts activos)
+├── services/
+│   └── image-generation/ ← Servicio de generación de imágenes (TypeScript)
+│
+├── tools/
+│   ├── presupuestos-pruebas/ (pruebas end-to-end con Playwright)
+│   └── resenas/              (reseñas del sitio)
 │
 └── shared/               ← Design system compartido
     ├── design-system/
@@ -52,10 +72,6 @@ Alumfer/
     │   └── brand-tokens.md    (documentación de cada token)
     └── assets/               (logos, iconos, archivos de marca)
 ```
-
----
-
-## Productos
 
 ### Website (`apps/website/`)
 
@@ -69,7 +85,7 @@ cd apps/website && python3 -m http.server 8000
 cd apps/website && php -S localhost:8000
 ```
 
-Deploy automático: cada push a `main` que modifique `apps/website/**` activa el workflow de FTP a cPanel.
+Deploy automático: cada push a `main` activa el workflow de FTP a cPanel, que sube solo `apps/website/`.
 
 Ver `apps/website/docs/ARCHITECTURE.md` para la arquitectura del sitio.
 
@@ -93,32 +109,20 @@ teléfono, nunca en el repositorio.
 
 Ver [`apps/presupuestos/README.md`](apps/presupuestos/README.md).
 
-### Creative OS (`creative/`)
-
-Sistema de documentos que funciona como director creativo IA de la marca.
-No tiene runtime. Se consume como base de conocimiento.
-
-Punto de entrada: [`creative/README.md`](creative/README.md)
-
 ### Design System (`shared/`)
 
 Fuente de verdad visual. Todo cambio de color, tipo o espaciado parte de aquí.
 
 Ver [`shared/design-system/README.md`](shared/design-system/README.md) para reglas de sincronización.
 
----
+### Deploy
 
-## Deploy
+El workflow `.github/workflows/deploy.yml` despliega solo `apps/website/` a cPanel.
+La app de presupuestos se publica por GitHub Pages.
 
-El workflow `.github/workflows/deploy.yml` solo despliega `apps/website/` a cPanel.
-Los cambios en `apps/presupuestos/`, `creative/` o `shared/` **no disparan deploy**
-(son herramientas y documentos internos).
+Ver `apps/website/docs/` y `DEPLOY.md` para la configuración de secrets.
 
-Ver `apps/website/docs/` y el `DEPLOY.md` original para configuración de secrets.
-
----
-
-## Contacto del negocio
+### Contacto del negocio
 
 - **WhatsApp / Tel:** (011) 6336-8643
 - **Email:** alumfercarpinteria@gmail.com
