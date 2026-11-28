@@ -1,6 +1,6 @@
 # Alumfer · website and internal tools
 
-Website and internal tools for Alumfer, my family's aluminum window and door workshop in Adrogué, Buenos Aires.
+Website and internal tools for Alumfer, an aluminum window and door workshop in Adrogué, Buenos Aires.
 I have designed and built every version of the site since 2015.
 
 **Live:** https://alumfer.com.ar · **Quoting app:** https://pabloxesteban.github.io/Alumfer/apps/presupuestos/
