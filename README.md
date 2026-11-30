@@ -3,13 +3,13 @@
 Website and internal tools for Alumfer, an aluminum window and door workshop in Adrogué, Buenos Aires.
 I have designed and built every version of the site since 2015.
 
-**Live:** https://alumfer.com.ar · **Quoting app:** https://pabloxesteban.github.io/Alumfer/apps/presupuestos/
+**Quoting app:** https://pabloxesteban.github.io/Alumfer/apps/presupuestos/
 
 ## What's in this repo
 
 | Path | What it is |
 |---|---|
-| `apps/website/` | The public site: 39 static pages (home, 6 services, 27 neighborhood pages for local search, a guides index and 4 buyer guides). Plain HTML, CSS and JavaScript; PHP for the quote form. |
+| `apps/website/` | The public site: 49 static pages (home, 9 services, an about page, 27 neighborhood pages for local search, a guides index and 10 buyer guides). Plain HTML, CSS and JavaScript; PHP for the quote form. |
 | `apps/presupuestos/` | Offline quoting app (PWA) for the workshop: pick the window type by tapping its drawing, enter sizes, and send a branded A4 PDF quote by WhatsApp or email. Works without signal on site. |
 | `services/image-generation/` | Image-generation service in strict TypeScript, with the OpenAI provider behind a small provider interface. |
 | `tools/presupuestos-pruebas/` | End-to-end tests for the quoting app (Playwright). |
@@ -127,4 +127,3 @@ Ver `apps/website/docs/` y `DEPLOY.md` para la configuración de secrets.
 - **WhatsApp / Tel:** (011) 6336-8643
 - **Email:** alumfercarpinteria@gmail.com
 - **Dirección:** Av. San Martín 734, Adrogué, Buenos Aires
-- **Web:** <https://alumfer.com.ar>
