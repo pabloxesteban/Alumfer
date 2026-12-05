@@ -74,7 +74,7 @@ apunta a los términos **paraguas + marca + local genérico**.
 
 ### `/mosquiteros-a-medida` — NUEVA · P1
 - **Primaria:** `mosquiteros a medida zona sur`
-- **Secundarias:** colocación de mosquiteros · ventana con mosquitero · mosquitero corredizo vs enrollable
+- **Secundarias:** colocación de mosquiteros · ventana con mosquitero
 
 ### `/cerramientos-de-aluminio` — NUEVA · P1
 - **Primaria:** `cerramientos de aluminio buenos aires`

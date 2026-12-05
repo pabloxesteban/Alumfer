@@ -350,7 +350,7 @@ Precio "desde", formas de pago, factura, garantía, plazos por tipo de obra,
 zonas de colocación vs envío, medición sin cargo, ¿rompen pared?, DVH ¿vale la
 pena?, ¿hacen trabajos chicos?, ¿trabajan con arquitectos/constructoras?,
 colores disponibles, ¿retiran las aberturas viejas?, ¿colocan rejas?,
-mantenimiento, diferencia entre líneas, mosquiteros corredizos vs enrollables,
+mantenimiento, diferencia entre líneas, mosquiteros corredizos vs reforzados,
 ¿hacen reparaciones?, tiempos de entrega de repuestos, etc.
 
 ### 20 casos de estudio (reemplazar testimonios solo-mosquiteros)
@@ -362,7 +362,7 @@ antes/después → reseña del cliente.
 
 ### 20 páginas comparativas (alto BOFU)
 Aluminio vs PVC, Aluminio vs madera, DVH vs vidrio simple, Línea Herrero vs
-Módena, Anodizado vs pintado, Mosquitero corredizo vs enrollable, Policarbonato
+Módena, Anodizado vs pintado, Mosquitero corredizo vs reforzado, Policarbonato
 alveolar vs compacto, Corrediza vs de abrir, Reja fija vs rebatible, Cortina PVC
 vs persiana, Vidrio espejado vs esmerilado, etc.
 
