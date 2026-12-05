@@ -1010,9 +1010,9 @@
       if (sel && sel.tipo === 'ab') {
         const a = L.items.find((i) => i.id === sel.id);
         if (a) {
-          // en aberturas chicas el radio de los grips se achica, para que quede centro libre para arrastrar
+          // con el dedo, en aberturas chicas el radio de los grips se achica, para que quede centro libre para arrastrar
           const [ax, ay] = aPant([a.x, a.ante]), [bx, by] = aPant([a.x + a.ancho, a.ante + a.alto]);
-          const tg = Math.min(tol(), Math.abs(bx - ax) / 4, Math.abs(by - ay) / 4);
+          const tg = tactil ? Math.min(tol(), Math.abs(bx - ax) / 4, Math.abs(by - ay) / 4) : tol();
           for (const q of gripsItem(a)) { const [px, py] = aPant(q.p); if (Math.hypot(px - sx, py - sy) <= tg) return { tipo: 'grip', grip: q.n, id: a.id }; }
         }
       }
