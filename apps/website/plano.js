@@ -1009,7 +1009,12 @@
     if (L.tipo === 'fachada') {
       if (sel && sel.tipo === 'ab') {
         const a = L.items.find((i) => i.id === sel.id);
-        if (a) for (const q of gripsItem(a)) { const [px, py] = aPant(q.p); if (Math.hypot(px - sx, py - sy) <= tol()) return { tipo: 'grip', grip: q.n, id: a.id }; }
+        if (a) {
+          // con el dedo, en aberturas chicas el radio de los grips se achica, para que quede centro libre para arrastrar
+          const [ax, ay] = aPant([a.x, a.ante]), [bx, by] = aPant([a.x + a.ancho, a.ante + a.alto]);
+          const tg = tactil ? Math.min(tol(), Math.abs(bx - ax) / 4, Math.abs(by - ay) / 4) : tol();
+          for (const q of gripsItem(a)) { const [px, py] = aPant(q.p); if (Math.hypot(px - sx, py - sy) <= tg) return { tipo: 'grip', grip: q.n, id: a.id }; }
+        }
       }
       if (sel && sel.tipo === 'pared') { const [px, py] = aPant([L.pared.ancho, L.pared.alto]); if (Math.hypot(px - sx, py - sy) <= tol()) return { tipo: 'gripPared' }; }
       for (let i = L.items.length - 1; i >= 0; i--) { const a = L.items[i]; if (w[0] >= a.x - t * 0.3 && w[0] <= a.x + a.ancho + t * 0.3 && w[1] >= a.ante - t * 0.3 && w[1] <= a.ante + a.alto + t * 0.3) return { tipo: 'ab', id: a.id }; }

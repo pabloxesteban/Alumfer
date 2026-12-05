@@ -38,14 +38,16 @@
   $$('a', drawer || document.createElement('div')).forEach(a => a.addEventListener('click', () => setDrawer(false)));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawer(false); });
 
-  // ─── Dock mobile: se esconde donde ya hay formulario o pie ──
+  // ─── Dock mobile y WhatsApp flotante: se esconden donde ya hay CTA, formulario o pie ──
   const mbar = $('.mbar');
-  const hideZones = $$('#contacto, #presupuesto, .footer');
-  if (mbar && hideZones.length && 'IntersectionObserver' in window) {
+  const waFloat = $('.wa-float');
+  const hideZones = $$('.hero__actions, #contacto, #presupuesto, .footer');
+  if ((mbar || waFloat) && hideZones.length && 'IntersectionObserver' in window) {
     const seen = new Set();
     const dockObs = new IntersectionObserver((entries) => {
       entries.forEach(e => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
-      mbar.classList.toggle('is-hidden', seen.size > 0);
+      mbar?.classList.toggle('is-hidden', seen.size > 0);
+      waFloat?.classList.toggle('is-hidden', seen.size > 0);
     }, { threshold: 0.15 });
     hideZones.forEach(z => dockObs.observe(z));
   }
@@ -599,6 +601,8 @@
     const win = window.open(url, '_blank');
     if (win) { win.opener = null; window.location.href = '/gracias.html'; } else window.location.href = url;
   }
+  // El aviso de "falta el email" no puede trabar el envío por WhatsApp
+  $$('form[action$="enviar.php"] [data-channel="whatsapp"]').forEach(b => b.addEventListener('click', () => b.form?.elements.Email?.setCustomValidity('')));
   $$('form[action$="enviar.php"]').forEach(form => form.addEventListener('submit', async (e) => {
     if (form.closest('.cad')) return;
     e.preventDefault();
@@ -606,6 +610,14 @@
     if (data.get('botcheck')) { window.location.href = '/gracias.html'; return; }
     const btn = e.submitter || $('[type="submit"]', form);
     if (btn && btn.dataset.channel === 'whatsapp') { consultaPorWhatsApp(data); return; }
+    // El email es opcional para WhatsApp, pero enviar.php lo exige para mandar por email
+    const email = form.elements.Email;
+    if (email && !email.value.trim()) {
+      email.setCustomValidity('Para enviar por email, completá tu email');
+      email.reportValidity();
+      email.addEventListener('input', () => email.setCustomValidity(''), { once: true });
+      return;
+    }
     const botones = $$('[type="submit"]', form);
     const label = btn.textContent;
     botones.forEach(b => { b.disabled = true; });
@@ -765,7 +777,7 @@
     if (!t || t.nodeType !== 3) return null;
     const final = t.textContent.trim();
     const valor = parseFloat(final.replace(',', '.'));
-    return isNaN(valor) ? null : { t, final, valor, dec: final.includes(',') ? 1 : 0 };
+    return isNaN(valor) || /^(19|20)\d\d$/.test(final) ? null : { t, final, valor, dec: final.includes(',') ? 1 : 0 };
   }).filter(Boolean);
   if (cifras.length && 'IntersectionObserver' in window && !reduceMotion) {
     const contar = (c) => {
@@ -815,6 +827,9 @@
       const ult = secciones[secciones.length - 1];
       if (ult && ult.getBoundingClientRect().bottom < indice.getBoundingClientRect().bottom) i = -1;
       indice.classList.toggle('is-pegado', indice.getBoundingClientRect().top <= (nav?.getBoundingClientRect().bottom || 0) + 1);
+      // pasada la última sección (formulario, pie), el índice se va para dejar lugar
+      const fuera = !!ult && ult.getBoundingClientRect().bottom < (nav?.getBoundingClientRect().bottom || 0) + indice.offsetHeight;
+      indice.classList.toggle('is-fuera', fuera);
       if (i === actual) return;
       actual = i;
       enlaces.forEach((a, n) => (n === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
