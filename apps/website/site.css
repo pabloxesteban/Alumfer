@@ -247,10 +247,10 @@ ul, ol { list-style: none; }
 .nav__burger[aria-expanded="true"] .nav__burger-ico span:nth-child(2) { opacity: 0; }
 .nav__burger[aria-expanded="true"] .nav__burger-ico span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
 
-/* Desplegable de Servicios (escritorio). Abre con hover (CSS) y con clic o teclado (site.js) */
+/* Desplegable de Servicios (escritorio). Abre con hover si hay mouse (CSS) y con clic o teclado (site.js) */
 .nav__group { position: relative; display: flex; align-items: center; }
 .nav__drop { display: inline-flex; align-items: center; gap: 0.3rem; padding-block: 0.4rem; font: inherit; color: var(--ink-2); cursor: pointer; }
-.nav__drop:hover, .nav__drop[aria-expanded="true"] { color: var(--ink); }
+.nav__drop[aria-expanded="true"] { color: var(--ink); }
 .nav__chev { transition: transform 200ms var(--ease); }
 .nav__menu {
   position: absolute; top: calc(100% + 0.75rem); left: -1rem; z-index: 60;
@@ -261,10 +261,16 @@ ul, ol { list-style: none; }
   transition: opacity 180ms var(--ease), transform 180ms var(--ease), visibility 0s 180ms;
 }
 .nav__menu::before { content: ''; position: absolute; left: 0; right: 0; top: -0.75rem; height: 0.75rem; }
-.nav__group:hover .nav__menu, .nav__group.is-open .nav__menu {
+.nav__group.is-open .nav__menu {
   opacity: 1; visibility: visible; transform: none; transition-delay: 0s;
 }
-.nav__group:hover .nav__chev, .nav__group.is-open .nav__chev { transform: rotate(180deg); }
+.nav__group.is-open .nav__chev { transform: rotate(180deg); }
+/* Hover solo con mouse: en pantallas táctiles el :hover queda pegado y el segundo toque no cerraría el menú */
+@media (hover: hover) {
+  .nav__drop:hover { color: var(--ink); }
+  .nav__group:hover .nav__menu { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .nav__group:hover .nav__chev { transform: rotate(180deg); }
+}
 .nav__links .nav__menu a { padding: 0.6rem 0.75rem; border-radius: 4px; color: var(--on-steel-2, var(--ink-2)); white-space: nowrap; }
 .nav__links .nav__menu a::after { content: none; }
 .nav__links .nav__menu a:hover, .nav__links .nav__menu a:focus-visible { background: rgba(255,255,255,0.06); color: #fff; }
@@ -1047,7 +1053,6 @@ h1, h2, h3, .h2, .display { overflow-wrap: break-word; }
 
 @media (max-width: 640px) {
   /* ── Texto chico: piso de 12 px ── */
-  .topbar .wrap { font-size: 0.75rem; padding-block: 0; }
   .brand__sub { font-size: 0.75rem; letter-spacing: 0.04em; }
   .hero__kicker { font-size: 0.75rem; }
   .stat__l { font-size: 0.75rem; letter-spacing: 0.02em; line-height: 1.25; }
