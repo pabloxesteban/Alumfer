@@ -38,6 +38,21 @@
   $$('a', drawer || document.createElement('div')).forEach(a => a.addEventListener('click', () => setDrawer(false)));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawer(false); });
 
+  // Desplegable de Servicios en escritorio: clic, Escape y clic afuera
+  const grupo = $('.nav__group');
+  const drop = $('.nav__drop', grupo || document.createElement('div'));
+  const setDrop = (open) => {
+    if (!grupo || !drop) return;
+    grupo.classList.toggle('is-open', open);
+    drop.setAttribute('aria-expanded', String(open));
+  };
+  drop?.addEventListener('click', () => setDrop(drop.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('click', (e) => { if (grupo && !grupo.contains(e.target)) setDrop(false); });
+  grupo?.addEventListener('focusout', (e) => { if (!grupo.contains(e.relatedTarget)) setDrop(false); });
+  grupo?.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && drop.getAttribute('aria-expanded') === 'true') { setDrop(false); drop.focus(); }
+  });
+
   // ─── Dock mobile y WhatsApp flotante: se esconden donde ya hay CTA, formulario o pie ──
   const mbar = $('.mbar');
   const waFloat = $('.wa-float');
