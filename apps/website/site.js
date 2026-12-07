@@ -482,7 +482,8 @@
     const estado  = $('#works-status');
     const moreBtn = $('#works-more');
     const waBtn   = $('#works-wa');
-    const PAGE = 12;
+    // En celular se muestran 6 obras por tanda, en pantallas más grandes 12
+    const PAGE = window.matchMedia('(max-width: 640px)').matches ? 6 : 12;
     let cat = 'todos';
     let limit = PAGE;
 

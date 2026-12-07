@@ -1352,3 +1352,41 @@ body:has(.visor:not([hidden])) .subir { display: none; }
   .visor, .visor__img, .visor__thumb { transition: none; }
 }
 html.visor-abierto { overflow: hidden; }
+
+/* ============================================================
+   Secciones plegables (home, barrios y servicios)
+   El texto plegado sigue en el HTML (Google y las IA lo leen).
+   En escritorio (≥960 px) site.js abre todo y oculta el botón.
+   ============================================================ */
+.fold > summary { list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold__btn {
+  display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; margin-top: 0.25rem;
+  font-weight: 600; font-size: 0.98rem; color: var(--accent); cursor: pointer;
+}
+.fold__btn:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+.fold__chev { transition: transform 200ms var(--ease); }
+.fold__less { display: none; }
+.fold[open] > .fold__btn .fold__more { display: none; }
+.fold[open] > .fold__btn .fold__less { display: inline; }
+.fold[open] > .fold__btn .fold__chev { transform: rotate(180deg); }
+.fold.is-auto > summary { display: none; }
+.fold > .features-grid { margin-top: 1rem; }
+.fold.is-auto > .features-grid { margin-top: 0; }
+.fold__body.prose { margin-top: 1.1rem; }
+.fold.is-auto > .fold__body.prose { margin-top: 0; }
+.prose .fold__body > p:first-child { font-size: 1.06rem; line-height: 1.7; color: var(--ink-2); }
+.section--dark .prose .fold__body > p:first-child { color: var(--on-steel-2); }
+.fold > .compare-wrap, .fold > .zonas { margin-top: 1rem; }
+.fold.is-auto > .compare-wrap, .fold.is-auto > .zonas { margin-top: 0; }
+.section-intro + .fold.is-auto { margin-top: 1.75rem; }
+.section-intro + .fold.is-auto:has(> .zonas) { margin-top: 1.5rem; }
+
+
+/* Home en celular: menos aire entre secciones y botones de plegado separados del contenido de arriba */
+@media (max-width: 640px) {
+  .home .section { padding-block: 2.75rem; }
+  .home .fold:not(.is-auto) { margin-top: 1.25rem; }
+  .home .textures > .fold:not(.is-auto) { margin-top: 0; }
+  .home .fold:not(.is-auto) > .features, .home .fold:not(.is-auto) > .guarantee { margin-top: 1rem; }
+}
