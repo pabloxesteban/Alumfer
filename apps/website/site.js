@@ -53,6 +53,18 @@
     if (e.key === 'Escape' && drop.getAttribute('aria-expanded') === 'true') { setDrop(false); drop.focus(); }
   });
 
+  // ─── Secciones plegables (páginas de barrio): abiertas en escritorio, plegadas en celular ──
+  const folds = $$('details.fold');
+  if (folds.length) {
+    const ancho = window.matchMedia('(min-width: 960px)');
+    const sync = () => folds.forEach(d => {
+      if (ancho.matches) { d.open = true; d.classList.add('is-auto'); }
+      else if (d.classList.contains('is-auto')) { d.open = false; d.classList.remove('is-auto'); }
+    });
+    sync();
+    ancho.addEventListener('change', sync);
+  }
+
   // ─── Dock mobile y WhatsApp flotante: se esconden donde ya hay CTA, formulario o pie ──
   const mbar = $('.mbar');
   const waFloat = $('.wa-float');
