@@ -969,8 +969,14 @@ ul, ol { list-style: none; }
   .form__row { grid-template-columns: 1fr; }
   .map { display: none; }
   .contact__list li { grid-template-columns: 1fr; gap: 0.15rem; }
-  .footer__grid { grid-template-columns: 1fr; gap: 2rem; }
-  .footer { padding-bottom: 7rem; }
+  .footer__grid { grid-template-columns: 1fr; gap: 1.5rem; }
+  /* El dock se oculta cuando se ve el pie: no hace falta dejarle lugar abajo */
+  .footer { padding-block: 2.5rem calc(2.5rem + env(safe-area-inset-bottom)); }
+  /* Servicios en dos columnas: los mismos links, la mitad de alto */
+  .footer__grid > div:nth-child(2) > ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; }
+  /* La dirección y el teléfono ya están en Contacto */
+  .footer__bottom { margin-top: 1.5rem; padding-top: 1rem; }
+  .footer__bottom > span + span { display: none; }
 
   /* Dock inferior flotante: llamar + WhatsApp */
   .wa-float { display: none; }
