@@ -53,7 +53,7 @@
     if (e.key === 'Escape' && drop.getAttribute('aria-expanded') === 'true') { setDrop(false); drop.focus(); }
   });
 
-  // ─── Secciones plegables (páginas de barrio): abiertas en escritorio, plegadas en celular ──
+  // ─── Secciones plegables (home, barrios y servicios): abiertas en escritorio, plegadas en celular ──
   const folds = $$('details.fold');
   if (folds.length) {
     const ancho = window.matchMedia('(min-width: 960px)');
@@ -63,6 +63,25 @@
     });
     sync();
     ancho.addEventListener('change', sync);
+
+    // Si un link lleva a una sección (p. ej. /#zonas), se abre lo plegado de esa
+    // sección y cualquier pliegue que contenga el destino, para no pedir otro toque.
+    const abrirDestino = (hash) => {
+      if (!hash || hash.length < 2) return;
+      let t = null;
+      try { t = document.getElementById(decodeURIComponent(hash.slice(1))); } catch (e) { return; }
+      if (!t) return;
+      const abrir = t.tagName === 'SECTION' ? $$('details.fold', t) : [];
+      for (let d = t.closest('details.fold'); d; d = d.parentElement.closest('details.fold')) abrir.push(d);
+      abrir.forEach(d => { d.open = true; });
+    };
+    abrirDestino(location.hash);
+    window.addEventListener('hashchange', () => abrirDestino(location.hash));
+    // Un link a la misma ancla en la que ya está la página no dispara hashchange
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href*="#"]');
+      if (a && a.pathname === location.pathname && a.hash) abrirDestino(a.hash);
+    });
   }
 
   // ─── Dock mobile y WhatsApp flotante: se esconden donde ya hay CTA, formulario o pie ──
