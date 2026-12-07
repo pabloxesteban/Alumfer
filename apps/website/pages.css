@@ -485,7 +485,7 @@ html:has(.toc) { scroll-padding-top: calc(var(--nav-h) + 4.5rem); }
 .toc ol { position: relative; }
 
 /* ============================================================
-   Páginas de barrio: secciones plegables y trabajos en carrusel
+   Páginas de barrio y de servicio: secciones plegables y trabajos en carrusel
    El texto plegado sigue en el HTML (Google y las IA lo leen).
    En escritorio (≥960 px) site.js abre todo y oculta el botón.
    ============================================================ */
@@ -493,9 +493,8 @@ html:has(.toc) { scroll-padding-top: calc(var(--nav-h) + 4.5rem); }
 .fold > summary::-webkit-details-marker { display: none; }
 .fold__btn {
   display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; margin-top: 0.25rem;
-  font-weight: 600; font-size: 0.98rem; color: var(--blue); cursor: pointer;
+  font-weight: 600; font-size: 0.98rem; color: var(--accent); cursor: pointer;
 }
-.section--dark .fold__btn { color: var(--blue-light); }
 .fold__btn:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
 .fold__chev { transition: transform 200ms var(--ease); }
 .fold__less { display: none; }
@@ -509,14 +508,17 @@ html:has(.toc) { scroll-padding-top: calc(var(--nav-h) + 4.5rem); }
 .fold.is-auto > .fold__body.prose { margin-top: 0; }
 .prose .fold__body > p:first-child { font-size: 1.06rem; line-height: 1.7; color: var(--ink-2); }
 .section--dark .prose .fold__body > p:first-child { color: var(--on-steel-2); }
+.fold > .compare-wrap, .fold > .zonas { margin-top: 1rem; }
+.fold.is-auto > .compare-wrap, .fold.is-auto > .zonas { margin-top: 0; }
+.section-intro + .fold.is-auto { margin-top: 1.5rem; }
 
 @media (max-width: 640px) {
-  .barrio .section { padding-block: 2.5rem; }
-  .barrio .section-header { margin-bottom: 1.1rem; }
-  .barrio .obras-strip__grid {
+  .barrio .section, .servicio .section { padding-block: 2.5rem; }
+  .barrio .section-header, .servicio .section-header { margin-bottom: 1.1rem; }
+  .barrio .obras-strip__grid, .servicio .obras-strip__grid {
     display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
     margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
   }
-  .barrio .obras-strip__grid::-webkit-scrollbar { display: none; }
-  .barrio .obras-strip__item { flex: 0 0 68%; scroll-snap-align: start; }
+  .barrio .obras-strip__grid::-webkit-scrollbar, .servicio .obras-strip__grid::-webkit-scrollbar { display: none; }
+  .barrio .obras-strip__item, .servicio .obras-strip__item { flex: 0 0 68%; scroll-snap-align: start; }
 }
