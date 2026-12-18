@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Dejanos tu reseña en Google — Alumfer</title>
+  <meta name="description" content="Gracias por confiar en Alumfer, carpintería de aluminio en Adrogué. Tu opinión nos ayuda a seguir creciendo.">
+  <!-- Link para compartir por WhatsApp: no se indexa ni va en el sitemap.
+       No usar robots.txt para bloquearla: WhatsApp no podría leer la vista previa. -->
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://alumfer.com.ar/resena/">
+
+  <!-- Vista previa al compartir: solo el logo, en lugar del collage de fotos que arma Google -->
+  <meta property="og:type"        content="website">
+  <meta property="og:site_name"   content="Alumfer">
+  <meta property="og:locale"      content="es_AR">
+  <meta property="og:url"         content="https://alumfer.com.ar/resena/">
+  <meta property="og:title"       content="Dejanos tu reseña en Google · Alumfer">
+  <meta property="og:description" content="Gracias por confiar en nosotros. Tu opinión nos ayuda a seguir creciendo.">
+  <meta property="og:image"       content="https://alumfer.com.ar/og-alumfer.png?v=2">
+  <meta property="og:image:width"  content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt"   content="Logo de Alumfer, carpintería de aluminio">
+  <meta name="twitter:card"       content="summary_large_image">
+  <meta name="twitter:image"      content="https://alumfer.com.ar/og-alumfer.png?v=2">
+
+  <!-- Redirección con JS (no meta refresh): los lectores de vista previa no ejecutan JS
+       y se quedan con las etiquetas de arriba; la persona va directo al formulario de reseña. -->
+  <script>location.replace('https://g.page/r/CYcaEIOUzeHeEBM/review');</script>
+
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/site.css?v=30">
+  <style>
+    .resena {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: var(--gutter);
+      background: var(--steel);
+      color: var(--on-steel);
+      font-family: var(--font);
+      text-align: center;
+    }
+    .resena__box { max-width: 26rem; }
+    .resena__logo { width: 9rem; height: auto; margin: 0 auto 1.5rem; display: block; }
+    .resena__title { font-size: 1.5rem; line-height: 1.25; margin: 0 0 .75rem; }
+    .resena__text { margin: 0 0 1.75rem; opacity: .85; }
+    .resena__btn {
+      display: inline-block;
+      min-height: 44px;
+      padding: .85rem 1.5rem;
+      border-radius: var(--r);
+      background: var(--blue);
+      color: var(--on-steel);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .resena__btn:hover, .resena__btn:focus-visible { background: var(--blue-deep); }
+    .resena__btn:focus-visible { outline: 2px solid var(--on-steel); outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main class="resena">
+    <div class="resena__box">
+      <img class="resena__logo" width="368" height="259" src="/solologo.webp" alt="Alumfer">
+      <h1 class="resena__title">¡Gracias por confiar en Alumfer!</h1>
+      <p class="resena__text">Tu opinión nos ayuda a seguir creciendo. Te llevamos a Google para que dejes tu reseña.</p>
+      <a class="resena__btn" href="https://g.page/r/CYcaEIOUzeHeEBM/review">Dejar mi reseña en Google</a>
+    </div>
+  </main>
+</body>
+</html>
