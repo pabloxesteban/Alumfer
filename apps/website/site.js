@@ -700,7 +700,8 @@
   // GA4: chips del encabezado (celular y tablet) y círculos de servicios, para medir si se usan
   const conChips = window.matchMedia('(max-width: 960px)');
   $$('.nav__links > a, .cats a').forEach(el => el.addEventListener('click', () => {
-    const tipo = el.closest('.cats') ? 'circulo' : (conChips.matches ? 'chip' : 'menu');
+    const tipo = el.closest('.cats') ? 'circulo' : 'chip';
+    if (tipo === 'chip' && !conChips.matches) return; // en escritorio son el menú de siempre
     if (typeof gtag !== 'undefined') gtag('event', 'nav_click', { event_category: 'Navegacion', event_label: tipo, link_url: el.getAttribute('href') });
   }));
 
