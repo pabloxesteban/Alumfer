@@ -699,9 +699,9 @@
   }));
   // GA4: chips del encabezado (celular y tablet) y círculos de servicios, para medir si se usan
   const conChips = window.matchMedia('(max-width: 960px)');
-  $$('.nav__links > a, .cats a').forEach(el => el.addEventListener('click', () => {
-    const tipo = el.closest('.cats') ? 'circulo' : 'chip';
-    if (tipo === 'chip' && !conChips.matches) return; // en escritorio son el menú de siempre
+  $$('.nav__links > a, .cats a, .toc a').forEach(el => el.addEventListener('click', () => {
+    const tipo = el.closest('.cats') ? 'circulo' : (el.closest('.toc') ? 'indice' : 'chip');
+    if (tipo !== 'circulo' && !conChips.matches) return; // en escritorio son el menú y el índice de siempre
     if (typeof gtag !== 'undefined') gtag('event', 'nav_click', { event_category: 'Navegacion', event_label: tipo, link_url: el.getAttribute('href') });
   }));
   // GA4: "Ver servicios" del hero de barrio, para comparar su uso con el de los círculos
@@ -867,7 +867,7 @@
     const palabras = cuerpo.reduce((n, sec) => n + (sec.innerText || sec.textContent).split(/\s+/).filter(Boolean).length, 0);
     const minutos = Math.max(1, Math.round(palabras / 200));
     const destino = $('.phero .crumbs') || $('.phero__text');
-    if (destino) {
+    if (destino && !indice.classList.contains('toc--servicio')) { // solo en las guías
       const p = document.createElement('p');
       p.className = 'lectura mono';
       p.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${minutos} min de lectura`;
@@ -879,6 +879,7 @@
     const secciones = enlaces.map(a => document.getElementById(a.getAttribute('href').slice(1))).map(h => h && (h.closest('section') || h));
     let actual = -1;
     const marcarIndice = () => {
+      if (!indice.offsetParent) return; // oculto (servicios en escritorio)
       const corte = indice.getBoundingClientRect().bottom + window.innerHeight * 0.25;
       let i = -1;
       secciones.forEach((sec, n) => { if (sec && sec.getBoundingClientRect().top < corte) i = n; });

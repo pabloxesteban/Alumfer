@@ -475,7 +475,7 @@ body:has(.nav.is-oculta) .toc { top: 0; }
 .toc ol::-webkit-scrollbar { display: none; }
 .toc a { white-space: nowrap; transition: border-color 160ms, color 160ms, background-color 200ms; }
 .toc a[aria-current="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
-html:has(.toc) { scroll-padding-top: calc(var(--nav-h) + 4.5rem); }
+html:has(.toc:not(.toc--servicio)) { scroll-padding-top: calc(var(--nav-h) + 4.5rem); }
 @media (max-width: 640px) {
   .toc { padding-block: 0.55rem; }
   .toc__t { display: none; }
@@ -509,3 +509,10 @@ html:has(.toc) { scroll-padding-top: calc(var(--nav-h) + 4.5rem); }
 @media (min-width: 641px) and (max-width: 960px) {
   .barrio .phero .cats__list { margin-right: 0; padding-right: 0; }
 }
+
+/* Servicios: índice "En esta página" solo en celular y tablet (mismo corte que los pliegues, site.js).
+   En escritorio no se ve ni cambia dónde caen las anclas. */
+@media (min-width: 960px) { .toc--servicio { display: none; } }
+@media (max-width: 959.98px) { html:has(.toc--servicio) { scroll-padding-top: calc(var(--nav-h) + 4.5rem); } }
+/* Celular y tablet: chips del índice (guías y servicios) con 44 px para tocar; mantienen su estilo de segundo nivel */
+@media (max-width: 960px) { .toc a { display: inline-flex; align-items: center; min-height: 44px; } }
