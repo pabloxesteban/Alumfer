@@ -7,10 +7,43 @@
     "Filtros: 4 estrellas o más, 40 caracteres o más, y fecha utilizable. Lo que no pasa, no se muestra.",
     "publishTime: si solo se sabe 'hace 3 semanas', estimar el día. Solo se usan el mes y el año."
   ],
-  "_tomado_de_la_ficha": "2026-10-03",
+  "_tomado_de_la_ficha": "2026-12-18",
   "rating": 4.6,
-  "userRatingCount": 26,
+  "userRatingCount": 31,
   "reviews": [
+    {
+      "rating": 5,
+      "publishTime": "2026-11-18T00:00:00Z",
+      "authorAttribution": {
+        "displayName": "Silvia Traverso"
+      },
+      "originalText": {
+        "text": "Muy buen trabajo. Adaptaron mí puerta Mosquitero a un diseño más resistente a las uñas de mí perros con policarbonato para no resignar la entrada de luz y reemplazaron en mosquitero dañado, quedó muy bien! El trabajo una vez concretado se realizó muy rápido. Recomiendo",
+        "languageCode": "es"
+      }
+    },
+    {
+      "rating": 5,
+      "publishTime": "2026-11-18T00:00:00Z",
+      "authorAttribution": {
+        "displayName": "Briza Maldonado"
+      },
+      "originalText": {
+        "text": "Daniel nos dió una excelente atención! Cumplieron con lo que prometieron en tiempo y forma, y el terminado quedó muy prolijo. También fueron muy claros con el presupuesto y despejaron todas mis dudas! Totalmente recomendables.",
+        "languageCode": "es"
+      }
+    },
+    {
+      "rating": 5,
+      "publishTime": "2026-11-18T00:00:00Z",
+      "authorAttribution": {
+        "displayName": "oscar torres"
+      },
+      "originalText": {
+        "text": "Absolutamente respetuosos,completamente terminado el día fijado con todos los detalles sin variar la cotización. Ampliamente recomendable. Si la perfección depende solo de Dios, este trabajo se acerca ampliamente al ideal. No conozco nada parecido.",
+        "languageCode": "es"
+      }
+    },
     {
       "rating": 5,
       "publishTime": "2026-09-12T00:00:00Z",
