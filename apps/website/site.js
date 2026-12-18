@@ -706,6 +706,7 @@
   }));
   // GA4: "Ver servicios" del hero de barrio, para comparar su uso con el de los círculos
   $$('.phero .hero__actions a[href="#servicios"]').forEach(el => el.addEventListener('click', () => {
+    if (!conChips.matches) return; // los círculos solo están en celular y tablet: comparar en el mismo ancho
     if (typeof gtag !== 'undefined') gtag('event', 'nav_click', { event_category: 'Navegacion', event_label: 'ver_servicios', link_url: '#servicios' });
   }));
 
