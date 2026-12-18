@@ -496,3 +496,16 @@ html:has(.toc) { scroll-padding-top: calc(var(--nav-h) + 4.5rem); }
   .barrio .obras-strip__grid::-webkit-scrollbar, .servicio .obras-strip__grid::-webkit-scrollbar { display: none; }
   .barrio .obras-strip__item, .servicio .obras-strip__item { flex: 0 0 68%; scroll-snap-align: start; }
 }
+
+/* Barrios: servicios en círculos en el hero (solo celular y tablet).
+   El bloque .cats y su estilo base están en site.css; acá solo se acomoda al hero de barrio. */
+@media (max-width: 960px) {
+  .barrio .phero__text > * { min-width: 0; }
+  .barrio .phero .cats { justify-self: stretch; margin-top: 0; }
+  .barrio .crumbs { row-gap: 0; }
+  .barrio .crumbs a, .barrio .crumbs > span { display: inline-flex; align-items: center; min-height: 44px; }
+}
+/* Tablet: la foto va al lado; la fila de círculos no se mete debajo de ella */
+@media (min-width: 641px) and (max-width: 960px) {
+  .barrio .phero .cats__list { margin-right: 0; padding-right: 0; }
+}
