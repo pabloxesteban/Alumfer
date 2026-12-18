@@ -68,7 +68,8 @@
   --gutter: clamp(1.25rem, 4vw, 3rem);
   --r:      3px;
   --ease:   cubic-bezier(0.22, 1, 0.36, 1);
-  --nav-h:  68px;
+  --nav-bar: 68px;   /* fila de la marca */
+  --nav-h:  var(--nav-bar);   /* alto total del encabezado: lo usan anclas, menú e índices */
 }
 
 /* ─── Alcance claro ──────────────────────────────────────── */
@@ -239,6 +240,10 @@ ul, ol { list-style: none; }
 .nav__links a:hover { color: var(--ink); }
 .nav__links a:hover::after { right: 0; }
 .nav__cta { padding: 0.7rem 1rem; font-size: 0.88rem; }
+.nav__svc { display: none; } /* solo en celular y tablet, como chip */
+
+/* Servicios en círculos con foto (home, solo celular y tablet) */
+.cats { display: none; }
 .nav__burger { display: none; margin-left: auto; min-width: 44px; height: 44px; padding-inline: 0.6rem; margin-right: -0.6rem; align-items: center; justify-content: center; gap: 0.6rem; color: var(--ink); }
 .nav__burger-txt { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .nav__burger-ico { display: flex; flex-direction: column; gap: 5px; }
@@ -866,8 +871,51 @@ ul, ol { list-style: none; }
 
 @media (max-width: 960px) {
   .topbar__group--hours { display: none; }
-  .nav__links, .nav__cta { display: none; }
+  .nav__cta { display: none; }
   .nav__burger { display: flex; }
+
+  /* Chips de secciones: segunda fila del encabezado, se desliza de costado */
+  :root { --chips-h: 58px; --nav-h: calc(var(--nav-bar) + var(--chips-h)); }
+  .nav .wrap { flex-wrap: wrap; align-content: flex-start; column-gap: 1rem; row-gap: 0; }
+  .brand, .nav__burger { height: var(--nav-bar); }
+  .nav__links {
+    order: 3; flex: 0 0 auto; width: calc(100% + 2 * var(--gutter)); height: var(--chips-h);
+    margin: 0 calc(-1 * var(--gutter)); padding: 6px var(--gutter) 8px;
+    display: flex; align-items: center; gap: 0.5rem;
+    overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+  }
+  .nav__links::-webkit-scrollbar { display: none; }
+  .nav__links .nav__group { display: none; }
+  .nav__links > a {
+    flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem;
+    border: 1px solid var(--rule); border-radius: 999px; color: var(--ink);
+    font-size: 0.9rem; transition: background-color 160ms, border-color 160ms, color 160ms;
+  }
+  .nav__links > a::after { content: none; }
+  .nav__links > a:hover { border-color: var(--muted); }
+  .nav__links > a[aria-current] { background: var(--ink); border-color: var(--ink); color: var(--black); }
+  .nav__links > a:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 2px; }
+
+  /* Sin esto, la fila de círculos ensancha la columna del hero y corta el texto */
+  .hero__grid > *, .hero__side > *, .hero__copy > * { min-width: 0; }
+  .cats { display: block; margin-top: 1.75rem; }
+  .cats__t { margin: 0 0 0.75rem; font-size: 0.95rem; font-weight: 600; color: var(--ink); }
+  .cats__list {
+    display: flex; gap: 0.75rem; margin: 0 calc(-1 * var(--gutter)); padding: 2px var(--gutter) 4px;
+    list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain;
+  }
+  .cats__list::-webkit-scrollbar { display: none; }
+  .cats__list li { flex: none; scroll-snap-align: start; }
+  .cats__list a {
+    display: flex; flex-direction: column; align-items: center; gap: 0.45rem; width: 4.5rem;
+    font-size: 0.78rem; line-height: 1.2; text-align: center; color: var(--ink-2);
+  }
+  .cats__list img {
+    width: 4rem; height: 4rem; border-radius: 50%; object-fit: cover;
+    background: var(--paper-2); box-shadow: 0 0 0 1px var(--rule); transition: box-shadow 160ms;
+  }
+  .cats__list a:hover img, .cats__list a:focus-visible img { box-shadow: 0 0 0 2px var(--blue-light); }
+  .cats__list a:focus-visible { outline: none; color: var(--ink); }
   .hero__side { grid-template-columns: 1fr; gap: 2rem; }
   .disena-cta__grid { grid-template-columns: 1fr; }
   .hero__grid, .about__grid, .process__grid, .faq__grid, .contact__grid, .textures { grid-template-columns: 1fr; }
@@ -882,7 +930,7 @@ ul, ol { list-style: none; }
 
 /* ─── Mobile: la mayoría de las visitas. Diseño propio, tipo app ── */
 @media (max-width: 640px) {
-  :root { --nav-h: 60px; --gutter: 1.1rem; }
+  :root { --nav-bar: 60px; --gutter: 1.1rem; }
   /* Sin barra de dirección en celular: la dirección está en el menú y en el pie, el teléfono en la barra de abajo */
   .topbar { display: none; }
   .section { padding-block: 3.75rem; }
