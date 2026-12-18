@@ -862,12 +862,12 @@
   // ─── Guías: tiempo de lectura e índice que marca dónde estás ──
   const indice = $('.toc');
   if (indice) {
-    // Minutos de lectura: el texto de la guía, sin formulario ni pie (unas 200 palabras por minuto)
-    const cuerpo = $$('main section').filter(sec => !sec.matches('#presupuesto, .seguir') && !sec.querySelector('form'));
-    const palabras = cuerpo.reduce((n, sec) => n + (sec.innerText || sec.textContent).split(/\s+/).filter(Boolean).length, 0);
-    const minutos = Math.max(1, Math.round(palabras / 200));
-    const destino = $('.phero .crumbs') || $('.phero__text');
-    if (destino && !indice.classList.contains('toc--servicio')) { // solo en las guías
+    // Minutos de lectura, solo en las guías: el texto de la guía, sin formulario ni pie (unas 200 palabras por minuto)
+    const destino = indice.classList.contains('toc--servicio') ? null : ($('.phero .crumbs') || $('.phero__text'));
+    if (destino) {
+      const cuerpo = $$('main section').filter(sec => !sec.matches('#presupuesto, .seguir') && !sec.querySelector('form'));
+      const palabras = cuerpo.reduce((n, sec) => n + (sec.innerText || sec.textContent).split(/\s+/).filter(Boolean).length, 0);
+      const minutos = Math.max(1, Math.round(palabras / 200));
       const p = document.createElement('p');
       p.className = 'lectura mono';
       p.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${minutos} min de lectura`;
