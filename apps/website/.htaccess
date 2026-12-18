@@ -16,8 +16,11 @@
   RewriteCond %{THE_REQUEST} ^[A-Z]+\s/(([^?\s]*/)?)index\.html[?\s] [NC]
   RewriteRule ^ https://alumfer.com.ar/%1 [R=301,L]
 
-  # Link corto para pedir reseñas: alumfer.com.ar/resena
-  RewriteRule ^resenas?/?$ https://g.page/r/CYcaEIOUzeHeEBM/review [R=302,L]
+  # Link corto para pedir reseñas: alumfer.com.ar/resena lo sirve resena/index.html,
+  # que muestra el logo en la vista previa de WhatsApp y redirige a Google.
+  # No redirigir /resena desde acá: WhatsApp seguiría el salto y mostraría el
+  # collage de fotos de Google. El plural, por si alguien lo escribe así:
+  RewriteRule ^resenas/?$ https://alumfer.com.ar/resena/ [R=301,L]
 </IfModule>
 
 # Página propia para direcciones que no existen
