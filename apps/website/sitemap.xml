@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://alumfer.com.ar/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -31,7 +31,7 @@
   <!-- Páginas de servicio -->
   <url>
     <loc>https://alumfer.com.ar/ventanas-de-aluminio/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -43,13 +43,13 @@
   </url>
   <url>
     <loc>https://alumfer.com.ar/puertas-de-aluminio/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://alumfer.com.ar/mosquiteros-a-medida/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -93,7 +93,7 @@
   </url>
   <url>
     <loc>https://alumfer.com.ar/aberturas-de-aluminio-lomas-de-zamora/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -273,7 +273,7 @@
   </url>
   <url>
     <loc>https://alumfer.com.ar/guias/que-linea-de-aluminio-elegir/</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -291,7 +291,7 @@
   </url>
   <url>
     <loc>https://alumfer.com.ar/guias/ventana-que-entra-aire-o-agua/</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -303,19 +303,25 @@
   </url>
   <url>
     <loc>https://alumfer.com.ar/guias/cerrar-un-quincho/</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://alumfer.com.ar/cambio-de-vidrios/</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://alumfer.com.ar/arreglo-de-ventanas-de-aluminio/</loc>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://alumfer.com.ar/guias/se-rompio-un-vidrio/</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -327,7 +333,7 @@
   </url>
   <url>
     <loc>https://alumfer.com.ar/guias/mantenimiento-ventanas-de-aluminio/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

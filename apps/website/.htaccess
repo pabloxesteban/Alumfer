@@ -38,6 +38,11 @@ ErrorDocument 404 /404.html
 </IfModule>
 
 <IfModule mod_headers.c>
+  # Páginas de prueba que quedaron en el servidor: fuera de Google
+  <FilesMatch "^preview-">
+    Header set X-Robots-Tag "noindex"
+  </FilesMatch>
+
   # HTML: siempre revalidar (así toma los ?v= nuevos al instante)
   <FilesMatch "\.(html|php)$">
     Header set Cache-Control "no-cache, must-revalidate"

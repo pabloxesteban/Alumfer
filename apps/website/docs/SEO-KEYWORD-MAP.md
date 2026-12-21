@@ -188,7 +188,7 @@ apunta a los términos **paraguas + marca + local genérico**.
 | 66 | cambiar ventanas sin romper pared | `/blog/cambiar-ventanas-sin-romper-paredes` | Primaria | BLOG |
 | 67 | colocación de aberturas en seco | `/blog/colocacion-en-seco` (+ home) | Primaria | BLOG |
 | 68 | presupuesto ventanas de aluminio | `/presupuesto` | Primaria | NUEVA |
-| 69 | reparación de aberturas de aluminio | `/ventanas-de-aluminio` (FAQ) | Secundaria | NUEVA |
+| 69 | arreglo / reparación de ventanas de aluminio | `/arreglo-de-ventanas-de-aluminio` | Primaria | NUEVA |
 | 70 | colocación de mosquiteros | `/mosquiteros-a-medida` | Secundaria | NUEVA |
 | 71 | fabricante de aberturas a medida | `/` | Secundaria | HOME |
 | 72 | empresa de aberturas de aluminio | `/` | Secundaria | HOME |
