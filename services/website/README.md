@@ -43,7 +43,7 @@ Al pasar el DNS (paso 6), antes de cambiar los servidores de nombres:
 - Comparar cada uno, preguntándole directo a Cloudflare y a Neolo:
   `dig +short MX alumfer.com.ar @<servidor de Cloudflare>` y `@ns1.lineadns.com`. Revisar A,
   MX, SPF, `default._domainkey`, `_dmarc`, `mail`, `ftp`, `webmail` y los de Resend.
-- El dominio está a nombre de Neolo: el cambio se hace en su área de clientes, no en NIC.
+- El cambio de servidores de nombres se hace en el área de clientes de Neolo.
 
 Antes de mover la web:
 
