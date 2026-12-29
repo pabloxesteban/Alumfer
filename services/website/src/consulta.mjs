@@ -16,6 +16,7 @@ const DIA = 24 * HORA;
 // info@). El tope de confirmaciones deja lugar para 40 avisos diarios.
 const PLANOS_POR_IP = [6, HORA];
 const CONSULTAS_POR_IP = [10, HORA];
+const CONSULTAS_POR_IP_AL_DIA = [20, DIA];
 const CONFIRMACIONES_POR_EMAIL = [3, DIA];
 const CONFIRMACIONES_TOTALES = [20, DIA];
 
@@ -68,12 +69,13 @@ export async function recibirConsulta(request, env, ctx) {
     if (archivo.size === 0 || archivo.size > MAX_PLANO) return responder(false, 'El plano no se pudo adjuntar.');
     const bytes = Buffer.from(await archivo.arrayBuffer());
     if (bytes.toString('latin1', 0, 5) !== '%PDF-') return responder(false, 'El archivo del plano no es válido.');
-    if (!(await permitido(env, `plano:${ip}`, PLANOS_POR_IP))) {
+    // El diseñador le promete la copia al cliente: sin cupo para mandarla, mejor avisarle.
+    if (!(await permitido(env, `plano:${ip}`, PLANOS_POR_IP)) || !(await hayCupoParaConfirmar(env, datos.email))) {
       return responder(false, 'Recibimos varios planos seguidos. Esperá un rato o escribinos por WhatsApp.');
     }
     plano = bytes.toString('base64');
   }
-  if (!(await permitido(env, `consulta:${ip}`, CONSULTAS_POR_IP))) {
+  if (!(await permitido(env, `consulta:${ip}`, CONSULTAS_POR_IP)) || !(await permitido(env, `dia:${ip}`, CONSULTAS_POR_IP_AL_DIA))) {
     return responder(false, 'Recibimos varias consultas seguidas. Esperá un rato o escribinos por WhatsApp.');
   }
 
@@ -85,7 +87,13 @@ export async function recibirConsulta(request, env, ctx) {
   if (!(await enviarAviso(env, avisoAlTaller(datos, env.COPIA_A), adjunto, datos.numero))) {
     return responder(false, NO_SE_PUDO);
   }
-  ctx.waitUntil(confirmar(env, datos, adjunto));
+  ctx.waitUntil((async () => {
+    if (adjunto || await hayCupoParaConfirmar(env, datos.email)) {
+      await enviar(env, confirmacionAlCliente(datos, Boolean(adjunto)), adjunto, datos.numero, 'confirmacion');
+    } else {
+      registrar('confirmacion_omitida', { numero: datos.numero });
+    }
+  })());
   return responder(true);
 }
 
@@ -193,14 +201,9 @@ async function enviarAviso(env, mensaje, adjunto, numero) {
   return false;
 }
 
-async function confirmar(env, d, adjunto) {
-  if (!(await permitido(env, `email:${d.email.toLowerCase()}`, CONFIRMACIONES_POR_EMAIL))) return;
-  if (!(await permitido(env, 'confirmaciones', CONFIRMACIONES_TOTALES))) {
-    registrar('confirmacion_omitida', { numero: d.numero });
-    return;
-  }
-  await enviar(env, confirmacionAlCliente(d, Boolean(adjunto)), adjunto, d.numero, 'confirmacion');
-}
+const hayCupoParaConfirmar = async (env, email) =>
+  await permitido(env, `email:${email.toLowerCase()}`, CONFIRMACIONES_POR_EMAIL)
+  && await permitido(env, 'confirmaciones', CONFIRMACIONES_TOTALES);
 
 /** Manda un correo y devuelve el estado HTTP (0 si no hubo respuesta). Reintenta una vez las fallas pasajeras. */
 async function enviar(env, mensaje, adjunto, numero, evento) {

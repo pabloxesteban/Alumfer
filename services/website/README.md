@@ -41,23 +41,37 @@ Antes de mover la web:
 - `mail` tiene que ser un registro A a la IP de Neolo (DNS only) y el MX apuntar a
   `mail.alumfer.com.ar`. Hoy los dos dependen de `alumfer.com.ar`: moverlo sin esto corta
   el correo.
+- El secret `FTP_SERVER` de GitHub tiene que usar `ftp.alumfer.com.ar` (DNS only) o el
+  nombre del servidor, no `alumfer.com.ar`: el proxy de Cloudflare no pasa FTP.
+- SSL/TLS en modo **Full (strict)**, con el certificado de Neolo vigente.
 - Apagar **Email Address Obfuscation** y revisar que no se bloqueen los bots de IA:
   cambiarían el HTML o el acceso que hay hoy.
 
 Al mover la web:
 
-- `Always Use HTTPS` activado, y una regla que mande `www` a `https://alumfer.com.ar`
-  con 301, conservando la ruta y los parámetros.
-- Después, `"workers_dev": false` en `wrangler.jsonc`.
-- Hasta cancelar Neolo, publicar cada cambio en los dos lados: `deploy.yml` y
-  `resenas.yml` hoy publican solo por FTP. Vuelta atrás: apuntar el registro A de
-  `alumfer.com.ar` a la IP de Neolo.
+1. Dejar los registros de `alumfer.com.ar` y `www` apuntando a Neolo y pasarlos a
+   **Proxied**. El sitio sigue saliendo de Neolo: verificarlo antes de seguir.
+2. Activar `Always Use HTTPS` y una regla que mande `www` a `https://alumfer.com.ar` con
+   301, conservando la ruta y los parámetros.
+3. Sumar la ruta en `wrangler.jsonc` y publicar:
+   `"routes": [{ "pattern": "alumfer.com.ar/*", "zone_name": "alumfer.com.ar" }]`
+4. Cuando todo esté verificado, `"workers_dev": false`.
+
+**Vuelta atrás:** borrar la ruta en el panel; las visitas vuelven a Neolo. Si también falla
+el proxy, pasar los registros a DNS only. Ensayarlo en el paso 3, antes de darlo por bueno.
+
+Hasta cancelar Neolo, publicar cada cambio en los dos lados: `deploy.yml` y `resenas.yml`
+hoy publican solo por FTP.
 
 ## Diferencias con enviar.php
 
-- Máximo de 10 consultas por hora desde la misma conexión.
-- Máximo de confirmaciones a clientes: 3 por día al mismo email y 20 en total. Los avisos
-  al taller salen igual. Es para no agotar los 100 correos diarios de Resend gratis.
+- Máximo de 10 consultas por hora y 20 por día desde la misma conexión.
+- Máximo de confirmaciones a clientes: 3 por día al mismo email y 20 en total. Pasado el
+  tope, la consulta entra igual pero sin confirmación. En el diseñador, que promete una
+  copia del plano, se avisa que no se pudo y se ofrece WhatsApp.
+- Resend gratis permite 100 correos por día y cada aviso usa 2. Si se agotan, el cliente ve
+  el mensaje de error con WhatsApp y al taller no le llega nada: conviene mirar los
+  registros del Worker si un día no entran consultas.
 - Al responder el aviso se usa el email del cliente, sin su nombre.
 
 Los errores de envío quedan en los registros del Worker, sin datos de los clientes.

@@ -106,11 +106,26 @@ test('solo acepta archivos desde el diseñador', async () => {
 });
 
 test('acepta 6 planos por hora y 10 consultas por hora de la misma IP', async () => {
-  for (let i = 0; i < 6; i++) assert.equal((await mandar({ ...PLANO, Plano: pdf() })).success, true);
+  for (let i = 0; i < 6; i++) assert.equal((await mandar({ ...PLANO, Email: `p${i}@correo.com`, Plano: pdf() })).success, true);
   assert.match((await mandar({ ...PLANO, Plano: pdf() })).message, /^Recibimos varios planos seguidos/);
   for (let i = 0; i < 4; i++) assert.equal((await mandar(VALIDA)).success, true);
   assert.match((await mandar(VALIDA)).message, /^Recibimos varias consultas seguidas/);
   assert.equal((await mandar(VALIDA, { ip: '5.6.7.8' })).success, true);
+});
+
+test('acepta 20 consultas por día de la misma IP', async () => {
+  for (let i = 0; i < 20; i++) {
+    usos.delete('consulta:1.2.3.4');
+    assert.equal((await mandar(VALIDA)).success, true);
+  }
+  usos.delete('consulta:1.2.3.4');
+  assert.match((await mandar(VALIDA)).message, /^Recibimos varias consultas seguidas/);
+});
+
+test('sin cupo para la copia del plano, lo dice en vez de prometerla', async () => {
+  usos.set('confirmaciones', 20);
+  assert.match((await mandar({ ...PLANO, Plano: pdf() })).message, /^Recibimos varios planos seguidos/);
+  assert.equal(enviados.length, 0);
 });
 
 test('las confirmaciones tienen tope, los avisos siguen', async () => {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -19,9 +19,14 @@ test('publica todo lo de apps/website/ menos lo privado', () => {
   ]);
 });
 
-test('no publica archivos que no estén en git', () => {
-  const delSitio = archivos.filter((f) => !archivosPublicos(EXTRA).includes(f));
-  assert.deepEqual(delSitio.filter((f) => !enGit.includes(f)), []);
+test('no publica archivos sueltos que no están en git', () => {
+  const suelto = join(EXTRA, 'suelto.txt');
+  writeFileSync(suelto, 'x');
+  try {
+    assert.ok(!archivosPublicos(EXTRA).includes('suelto.txt'));
+  } finally {
+    rmSync(suelto);
+  }
 });
 
 test('los archivos salen sin cambios', () => {

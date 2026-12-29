@@ -1,8 +1,9 @@
 // Arma dist/ con lo que Cloudflare publica: los archivos públicos de
 // apps/website/ y extra/ tal cual, más _redirects y _headers.
 //   node services/website/build.mjs
-import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, sep } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
@@ -10,14 +11,12 @@ export const SITIO = join(AQUI, '../../apps/website');
 export const EXTRA = join(AQUI, 'extra');
 const DIST = join(AQUI, 'dist');
 
-// Solo se publica lo que está en esta lista: un tipo de archivo nuevo queda afuera hasta sumarlo.
+// Solo se publica lo que está en git y en esta lista: un tipo de archivo nuevo queda afuera hasta sumarlo.
 const EXTENSIONES = /\.(html|css|js|png|jpe?g|webp|ico|woff2|txt|xml)$/;
 const EXCLUIDOS = /^(docs|tools)\/|(^|\/)\.|^preview-/;
 
 export function archivosPublicos(raiz) {
-  return readdirSync(raiz, { recursive: true, withFileTypes: true })
-    .filter((f) => f.isFile())
-    .map((f) => relative(raiz, join(f.parentPath, f.name)).split(sep).join('/'))
+  return execFileSync('git', ['ls-files', '-z'], { cwd: raiz, encoding: 'utf8' }).split('\0')
     .filter((f) => EXTENSIONES.test(f) && !EXCLUIDOS.test(f))
     .sort();
 }

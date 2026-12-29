@@ -8,8 +8,14 @@ export const esc = (s) => s.replace(/[&<>"']/g, (c) => ENTIDADES[c]);
 /** Como nl2br(). */
 export const nl2br = (s) => s.replace(/\r\n|\n\r|\n|\r/g, '<br />$&');
 
-/** Como trim(): no toca los espacios duros ni otros Unicode. */
-export const recortar = (s) => s.replace(/^[ \t\n\r\0\v]+|[ \t\n\r\0\v]+$/g, '');
+/** Como trim(): no toca los espacios duros ni otros Unicode. Sin regex, que se cuelga con miles de espacios. */
+export function recortar(s) {
+  let inicio = 0;
+  let fin = s.length;
+  while (inicio < fin && ' \t\n\r\0\v'.includes(s[inicio])) inicio++;
+  while (fin > inicio && ' \t\n\r\0\v'.includes(s[fin - 1])) fin--;
+  return s.slice(inicio, fin);
+}
 
 export const ESPACIOS = /[ \t\n\v\f\r]+/;
 
