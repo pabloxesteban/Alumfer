@@ -1,0 +1,66 @@
+# Sitio en Cloudflare
+
+Publica `apps/website/` en un Worker de Cloudflare y reemplaza `enviar.php`.
+**Todavía no está en uso:** alumfer.com.ar sigue en Neolo y se publica por FTP
+(ver `DEPLOY.md`).
+
+- `build.mjs` arma `dist/`: copia los archivos públicos sin tocarlos y escribe las
+  redirecciones y la caché que hoy están en `.htaccess`.
+- `src/` atiende solo `/enviar.php`. Las páginas no pasan por el Worker, así que no
+  gastan el cupo gratis de 100.000 pedidos por día.
+- `extra/` tiene la verificación de Search Console, que en Neolo está solo en el servidor.
+- Sin dependencias ni `package.json`.
+
+## Probar en la compu
+
+```bash
+node --test services/website/test/*.test.mjs
+cd services/website && npx wrangler@4.175.0 dev --port 8790
+```
+
+Sin clave de Resend el formulario responde que no se pudo enviar. Para comparar con el
+original, servir el `public_html` del respaldo con un Apache local (con
+`AllowOverride All`) y correr
+`node services/website/comparar.mjs http://localhost:<puerto> http://localhost:8790`.
+
+## Publicar en workers.dev (paso 5)
+
+1. En Resend, agregar el dominio `alumfer.com.ar`. Cargar en la zona de cPanel solo los
+   registros nuevos que pide (los de `send` y el DKIM de Resend), sin tocar el SPF ni el MX.
+2. Crear una clave con permiso solo de envío y cargarla sin pasarla por el chat:
+   `npx wrangler@4.175.0 secret put RESEND_API_KEY`
+3. `npx wrangler@4.175.0 deploy`. La dirección workers.dev sale con `noindex`.
+4. Probar el formulario con datos propios y el plano desde `/plano/?taller`. Verificar que
+   llegan el aviso, la copia a info@ y la confirmación, y mirar en el panel el uso de CPU
+   con un PDF grande.
+
+## Pasar el dominio (pasos 6 y 7)
+
+Antes de mover la web:
+
+- `mail` tiene que ser un registro A a la IP de Neolo (DNS only) y el MX apuntar a
+  `mail.alumfer.com.ar`. Hoy los dos dependen de `alumfer.com.ar`: moverlo sin esto corta
+  el correo.
+- Apagar **Email Address Obfuscation** y revisar que no se bloqueen los bots de IA:
+  cambiarían el HTML o el acceso que hay hoy.
+
+Al mover la web:
+
+- `Always Use HTTPS` activado, y una regla que mande `www` a `https://alumfer.com.ar`
+  con 301, conservando la ruta y los parámetros.
+- Después, `"workers_dev": false` en `wrangler.jsonc`.
+- Hasta cancelar Neolo, publicar cada cambio en los dos lados: `deploy.yml` y
+  `resenas.yml` hoy publican solo por FTP. Vuelta atrás: apuntar el registro A de
+  `alumfer.com.ar` a la IP de Neolo.
+
+## Diferencias con enviar.php
+
+- Máximo de 10 consultas por hora desde la misma conexión.
+- Máximo de confirmaciones a clientes: 3 por día al mismo email y 20 en total. Los avisos
+  al taller salen igual. Es para no agotar los 100 correos diarios de Resend gratis.
+- Al responder el aviso se usa el email del cliente, sin su nombre.
+
+Los errores de envío quedan en los registros del Worker, sin datos de los clientes.
+
+Cuando info@ se reenvíe al Gmail (paso 8), vaciar `COPIA_A` en `wrangler.jsonc` para no
+recibir cada consulta dos veces.

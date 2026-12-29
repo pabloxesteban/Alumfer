@@ -1,0 +1,27 @@
+{
+  "name": "alumfer",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "build": { "command": "node build.mjs" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // Las páginas no pasan por el Worker: no gastan el cupo gratis ni dependen de él.
+    "run_worker_first": ["/enviar.php"]
+  },
+  "vars": {
+    // Copia oculta de cada consulta. Vaciarla cuando info@ pase a reenviarse al Gmail.
+    "COPIA_A": "info@alumfer.com.ar"
+  },
+  "durable_objects": { "bindings": [
+    { "name": "FORMULARIO", "class_name": "Formulario" },
+    { "name": "LIMITE", "class_name": "Limite" }
+  ] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Formulario", "Limite"] }]
+}
