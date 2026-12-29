@@ -9,14 +9,14 @@ const REMITENTE = 'Alumfer <info@alumfer.com.ar>';
 const TIPO_PLANO = 'Plano desde el sitio web';
 const MAX_PLANO = 8 * 1024 * 1024;
 const MAX_CUERPO = MAX_PLANO + 1024 * 1024;
+const MAX_TEXTO = 50_000; // de sobra para la consulta con el link del plano
 
 const HORA = 3600 * 1000;
 const DIA = 24 * HORA;
 // Resend gratis permite 100 correos por día y cada aviso usa 2 (Gmail y la copia a
 // info@). El tope de confirmaciones deja lugar para 40 avisos diarios.
 const PLANOS_POR_IP = [6, HORA];
-const CONSULTAS_POR_IP = [10, HORA];
-const CONSULTAS_POR_IP_AL_DIA = [20, DIA];
+const CONSULTAS_POR_IP = [10, DIA];
 const CONFIRMACIONES_POR_EMAIL = [3, DIA];
 const CONFIRMACIONES_TOTALES = [20, DIA];
 
@@ -39,12 +39,12 @@ export function falla(e) {
 
 export async function recibirConsulta(request, env, ctx) {
   if (request.method !== 'POST') return responder(false, 'Método no permitido.');
-  if (Number(request.headers.get('Content-Length')) > MAX_CUERPO) return responder(false, 'El plano no se pudo adjuntar.');
 
-  const form = await request.formData().catch(() => new FormData());
+  const form = await leerFormulario(request);
+  if (!form) return responder(false, 'El plano no se pudo adjuntar.');
   const campo = (nombre) => {
     const valor = form.get(nombre);
-    return typeof valor === 'string' ? recortar(valor) : '';
+    return typeof valor === 'string' ? recortar(valor).slice(0, MAX_TEXTO) : '';
   };
 
   const trampa = form.get('botcheck');
@@ -69,13 +69,12 @@ export async function recibirConsulta(request, env, ctx) {
     if (archivo.size === 0 || archivo.size > MAX_PLANO) return responder(false, 'El plano no se pudo adjuntar.');
     const bytes = Buffer.from(await archivo.arrayBuffer());
     if (bytes.toString('latin1', 0, 5) !== '%PDF-') return responder(false, 'El archivo del plano no es válido.');
-    // El diseñador le promete la copia al cliente: sin cupo para mandarla, mejor avisarle.
-    if (!(await permitido(env, `plano:${ip}`, PLANOS_POR_IP)) || !(await hayCupoParaConfirmar(env, datos.email))) {
+    if (!(await permitido(env, `plano:${ip}`, PLANOS_POR_IP))) {
       return responder(false, 'Recibimos varios planos seguidos. Esperá un rato o escribinos por WhatsApp.');
     }
     plano = bytes.toString('base64');
   }
-  if (!(await permitido(env, `consulta:${ip}`, CONSULTAS_POR_IP)) || !(await permitido(env, `dia:${ip}`, CONSULTAS_POR_IP_AL_DIA))) {
+  if (!(await permitido(env, `consulta:${ip}`, CONSULTAS_POR_IP))) {
     return responder(false, 'Recibimos varias consultas seguidas. Esperá un rato o escribinos por WhatsApp.');
   }
 
@@ -87,14 +86,31 @@ export async function recibirConsulta(request, env, ctx) {
   if (!(await enviarAviso(env, avisoAlTaller(datos, env.COPIA_A), adjunto, datos.numero))) {
     return responder(false, NO_SE_PUDO);
   }
-  ctx.waitUntil((async () => {
-    if (adjunto || await hayCupoParaConfirmar(env, datos.email)) {
-      await enviar(env, confirmacionAlCliente(datos, Boolean(adjunto)), adjunto, datos.numero, 'confirmacion');
-    } else {
-      registrar('confirmacion_omitida', { numero: datos.numero });
-    }
-  })());
-  return responder(true);
+  if (await hayCupoParaConfirmar(env, datos.email)) {
+    ctx.waitUntil(enviar(env, confirmacionAlCliente(datos, Boolean(adjunto)), adjunto, datos.numero, 'confirmacion'));
+    return responder(true);
+  }
+  registrar('confirmacion_omitida', { numero: datos.numero });
+  // El diseñador le promete la copia al cliente: si no sale, hay que decírselo.
+  return adjunto ? responder(false, 'Recibimos tu plano, pero no pudimos mandarte la copia por email.') : responder(true);
+}
+
+/** Devuelve null si el cuerpo supera el máximo, aunque el pedido no declare su tamaño. */
+async function leerFormulario(request) {
+  let total = 0;
+  const contador = new TransformStream({
+    transform(parte, control) {
+      total += parte.byteLength;
+      if (total > MAX_CUERPO) control.error(new Error('cuerpo demasiado grande'));
+      else control.enqueue(parte);
+    },
+  });
+  try {
+    const cuerpo = request.body?.pipeThrough(contador);
+    return await new Response(cuerpo, { headers: { 'Content-Type': request.headers.get('Content-Type') ?? '' } }).formData();
+  } catch {
+    return total > MAX_CUERPO ? null : new FormData();
+  }
 }
 
 /** Con IPv6 cada casa recibe un bloque /64 entero: se cuenta el bloque, no la dirección. */
@@ -205,7 +221,7 @@ const hayCupoParaConfirmar = async (env, email) =>
   await permitido(env, `email:${email.toLowerCase()}`, CONFIRMACIONES_POR_EMAIL)
   && await permitido(env, 'confirmaciones', CONFIRMACIONES_TOTALES);
 
-/** Manda un correo y devuelve el estado HTTP (0 si no hubo respuesta). Reintenta una vez las fallas pasajeras. */
+/** Manda un correo y devuelve el estado HTTP (0 si no hubo respuesta). Reintenta las fallas pasajeras. */
 async function enviar(env, mensaje, adjunto, numero, evento) {
   // El PDF ya está en base64: se pega en el JSON sin volver a recorrerlo.
   let body = JSON.stringify(mensaje);
@@ -222,8 +238,8 @@ async function enviar(env, mensaje, adjunto, numero, evento) {
   };
   let estado = 0;
   let error = '';
-  for (let intento = 0; intento < 2; intento++) {
-    if (intento) await new Promise((listo) => setTimeout(listo, 1000));
+  for (let intento = 0; intento < 3; intento++) {
+    if (intento) await new Promise((listo) => setTimeout(listo, intento * 1000));
     try {
       const r = await fetch(env.RESEND_URL ?? 'https://api.resend.com/emails', { ...pedido, signal: AbortSignal.timeout(15000) });
       estado = r.ok ? 200 : r.status;
@@ -232,7 +248,8 @@ async function enviar(env, mensaje, adjunto, numero, evento) {
       estado = 0;
       error = e.name;
     }
-    if (estado !== 0 && estado !== 429 && estado < 500) break;
+    // 409: el intento anterior sigue en curso en Resend.
+    if (estado !== 0 && estado !== 409 && estado !== 429 && estado < 500) break;
   }
   if (estado !== 200) registrar(`${evento}_fallo`, { numero, estado, error });
   return estado;

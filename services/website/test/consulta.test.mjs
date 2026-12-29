@@ -105,7 +105,7 @@ test('solo acepta archivos desde el diseñador', async () => {
   assert.equal(enviados[0].attachments, undefined);
 });
 
-test('acepta 6 planos por hora y 10 consultas por hora de la misma IP', async () => {
+test('acepta 6 planos por hora y 10 consultas por día de la misma IP', async () => {
   for (let i = 0; i < 6; i++) assert.equal((await mandar({ ...PLANO, Email: `p${i}@correo.com`, Plano: pdf() })).success, true);
   assert.match((await mandar({ ...PLANO, Plano: pdf() })).message, /^Recibimos varios planos seguidos/);
   for (let i = 0; i < 4; i++) assert.equal((await mandar(VALIDA)).success, true);
@@ -113,19 +113,39 @@ test('acepta 6 planos por hora y 10 consultas por hora de la misma IP', async ()
   assert.equal((await mandar(VALIDA, { ip: '5.6.7.8' })).success, true);
 });
 
-test('acepta 20 consultas por día de la misma IP', async () => {
-  for (let i = 0; i < 20; i++) {
-    usos.delete('consulta:1.2.3.4');
-    assert.equal((await mandar(VALIDA)).success, true);
-  }
-  usos.delete('consulta:1.2.3.4');
-  assert.match((await mandar(VALIDA)).message, /^Recibimos varias consultas seguidas/);
+test('sin cupo para la copia, el plano llega al taller y se le avisa al cliente', async () => {
+  usos.set('confirmaciones', 20);
+  assert.equal((await mandar({ ...PLANO, Plano: pdf() })).message, 'Recibimos tu plano, pero no pudimos mandarte la copia por email.');
+  assert.equal(enviados.length, 1);
+  assert.ok(enviados[0].attachments);
+  assert.match(registros.join(), /confirmacion_omitida/);
 });
 
-test('sin cupo para la copia del plano, lo dice en vez de prometerla', async () => {
-  usos.set('confirmaciones', 20);
-  assert.match((await mandar({ ...PLANO, Plano: pdf() })).message, /^Recibimos varios planos seguidos/);
-  assert.equal(enviados.length, 0);
+test('corta un cuerpo enorme aunque no declare el tamaño', async () => {
+  let leido = 0;
+  const body = new ReadableStream({
+    pull(c) {
+      leido += 1024 * 1024;
+      if (leido > 40 * 1024 * 1024) c.close();
+      else c.enqueue(new Uint8Array(1024 * 1024));
+    },
+  });
+  const r = await recibirConsulta(new Request('https://x.com/enviar.php', {
+    method: 'POST', body, duplex: 'half', headers: { 'Content-Type': 'multipart/form-data; boundary=x' },
+  }), env, {});
+  assert.equal((await r.json()).message, 'El plano no se pudo adjuntar.');
+  assert.ok(leido < 15 * 1024 * 1024);
+});
+
+test('acorta los textos exagerados', async () => {
+  await mandar({ ...VALIDA, Consulta: '"'.repeat(1_000_000) });
+  assert.ok(enviados[0].html.length < 400_000);
+});
+
+test('espera si Resend todavía procesa el primer intento', async () => {
+  responderResend = (_, n) => [Response.error(), Response.json({ name: 'concurrent_idempotent_requests' }, { status: 409 })][n - 1] ?? Response.json({ id: 'x' });
+  assert.equal((await mandar(VALIDA)).success, true);
+  assert.equal(new Set(enviados.slice(0, 3).map((c) => c.headers['Idempotency-Key'])).size, 1);
 });
 
 test('las confirmaciones tienen tope, los avisos siguen', async () => {

@@ -36,6 +36,15 @@ original, servir el `public_html` del respaldo con un Apache local (con
 
 ## Pasar el dominio (pasos 6 y 7)
 
+Al pasar el DNS (paso 6), antes de cambiar los servidores de nombres:
+
+- Copiar en Cloudflare todos los registros de la zona de cPanel (está en `dnszones/` del
+  respaldo) más los de Resend, todos en **DNS only**. La importación automática no trae todo.
+- Comparar cada uno, preguntándole directo a Cloudflare y a Neolo:
+  `dig +short MX alumfer.com.ar @<servidor de Cloudflare>` y `@ns1.lineadns.com`. Revisar A,
+  MX, SPF, `default._domainkey`, `_dmarc`, `mail`, `ftp`, `webmail` y los de Resend.
+- El dominio está a nombre de Neolo: el cambio se hace en su área de clientes, no en NIC.
+
 Antes de mover la web:
 
 - `mail` tiene que ser un registro A a la IP de Neolo (DNS only) y el MX apuntar a
@@ -43,7 +52,9 @@ Antes de mover la web:
   el correo.
 - El secret `FTP_SERVER` de GitHub tiene que usar `ftp.alumfer.com.ar` (DNS only) o el
   nombre del servidor, no `alumfer.com.ar`: el proxy de Cloudflare no pasa FTP.
-- SSL/TLS en modo **Full (strict)**, con el certificado de Neolo vigente.
+- SSL/TLS en modo **Full (strict)**. El certificado de Neolo vence el 23/03/2027 y quizá no
+  se renueve con el DNS en Cloudflare: también lo usa el correo. Preguntarle a Neolo cómo
+  lo renueva, y no contar con la vuelta atrás después de esa fecha sin revisarlo.
 - Apagar **Email Address Obfuscation** y revisar que no se bloqueen los bots de IA:
   cambiarían el HTML o el acceso que hay hoy.
 
@@ -65,10 +76,10 @@ hoy publican solo por FTP.
 
 ## Diferencias con enviar.php
 
-- Máximo de 10 consultas por hora y 20 por día desde la misma conexión.
+- Máximo de 10 consultas por día desde la misma conexión.
 - Máximo de confirmaciones a clientes: 3 por día al mismo email y 20 en total. Pasado el
   tope, la consulta entra igual pero sin confirmación. En el diseñador, que promete una
-  copia del plano, se avisa que no se pudo y se ofrece WhatsApp.
+  copia del plano, se le avisa al cliente que la copia no salió.
 - Resend gratis permite 100 correos por día y cada aviso usa 2. Si se agotan, el cliente ve
   el mensaje de error con WhatsApp y al taller no le llega nada: conviene mirar los
   registros del Worker si un día no entran consultas.
