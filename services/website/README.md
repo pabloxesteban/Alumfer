@@ -73,10 +73,15 @@ en unos 5 minutos.
 ## Publicación automática
 
 Cada merge a `main` publica en Cloudflare y en Neolo (`.github/workflows/deploy.yml`), y
-después comprueba la home y el formulario. Usa el secret `CLOUDFLARE_API_TOKEN` del repo:
+después comprueba que se vea esa versión (`/version.txt`) y que el formulario conteste; no
+prueba el envío de correos. Usa el secret `CLOUDFLARE_API_TOKEN` del repo:
 un token propio (no la plantilla, que da permisos de más) con **Workers Scripts: Edit** en la
-cuenta y **Workers Routes: Edit** solo en la zona `alumfer.com.ar`. El permiso de Scripts
-alcanza a todos los Workers de la cuenta: si se filtra, revocarlo en Cloudflare.
+cuenta, y **Workers Routes: Edit** y **Zone: Read** solo en la zona `alumfer.com.ar`.
+
+El permiso de Scripts alcanza a todos los Workers de la cuenta. Si el token se filtra:
+revocarlo, cambiar la clave de Resend, volver a publicar desde `main` y revisar los demás
+Workers.
+
 La clave de Resend vive en el Worker y no se toca al publicar.
 
 ## Diferencias con enviar.php

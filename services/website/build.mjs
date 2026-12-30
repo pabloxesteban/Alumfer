@@ -58,6 +58,8 @@ export function armar(destino = DIST) {
   }
   writeFileSync(join(destino, '_redirects'), redirecciones(archivos));
   writeFileSync(join(destino, '_headers'), cabeceras());
+  // Le permite a deploy.yml comprobar que lo publicado es este commit.
+  if (process.env.GITHUB_SHA) writeFileSync(join(destino, 'version.txt'), process.env.GITHUB_SHA);
   return archivos;
 }
 

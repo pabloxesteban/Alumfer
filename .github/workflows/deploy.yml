@@ -10,7 +10,7 @@ on:
   workflow_dispatch: # permite lanzarlo a mano desde la pestaña Actions
 
 concurrency:
-  group: deploy-cpanel
+  group: deploy-${{ github.ref }}   # otra rama no puede cancelar la publicación de main
   cancel-in-progress: true
 
 permissions:
@@ -23,18 +23,21 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Descargar el repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
         with:
           fetch-depth: 0   # para saber qué páginas cambiaron (aviso a IndexNow)
           persist-credentials: false
 
       - name: Preparar Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4
         with:
           node-version: 24
 
       - name: Probar el formulario
         run: node --test services/website/test/*.test.mjs
+
+      - name: Instalar wrangler   # aparte, para que la clave no esté presente
+        run: npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/wrangler" wrangler@4.175.0
 
       - name: Publicar en Cloudflare
         working-directory: services/website
@@ -47,14 +50,13 @@ jobs:
             echo "::error::Falta el secret CLOUDFLARE_API_TOKEN: el sitio NO se actualizó. Ver services/website/README.md."
             exit 1
           fi
-          npx --yes wrangler@4.175.0 deploy
+          "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" deploy
 
       - name: Comprobar el sitio publicado
-        working-directory: services/website
         run: |
           for intento in 1 2 3 4 5 6; do
             sleep 5
-            if curl -fsS -m 15 https://alumfer.com.ar/ | cmp -s - dist/index.html; then
+            if [ "$(curl -fsS -m 15 "https://alumfer.com.ar/version.txt?$GITHUB_SHA" || true)" = "$GITHUB_SHA" ]; then
               codigo=$(curl -sS -m 15 -o /dev/null -w '%{http_code}' -X POST -d 'Nombre=' https://alumfer.com.ar/enviar.php || true)
               if [ "$codigo" = 422 ]; then echo "Sitio y formulario responden bien."; exit 0; fi
             fi
@@ -73,10 +75,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Descargar el repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
 
       - name: Subir archivos por FTP a cPanel
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65   # v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
