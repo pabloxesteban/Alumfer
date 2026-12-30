@@ -21,7 +21,7 @@ I have designed and built every version of the site since 2015.
 - No framework and no build step. The 2026 rebuild removed GSAP, ScrollTrigger, Lenis and SplitType, about 140 KB of JavaScript per page.
 - LocalBusiness, Service and FAQPage structured data on every page, plus a sitemap and llms.txt.
 - Every image is WebP.
-- GitHub Actions deploys the site to Cloudflare on every push to `main`, and over FTPS to the previous host as a fallback.
+- GitHub Actions deploys the site to Cloudflare on every push to `main`.
 
 **Quoting app**
 - Built for a non-technical user: three steps, large buttons, plain words, rarely used options folded away.
@@ -85,7 +85,7 @@ cd apps/website && python3 -m http.server 8000
 cd apps/website && php -S localhost:8000
 ```
 
-Deploy automático: cada push a `main` publica el sitio en Cloudflare ([`services/website`](services/website/README.md)) y, de respaldo, por FTP en cPanel.
+Deploy automático: cada push a `main` publica el sitio en Cloudflare ([`services/website`](services/website/README.md)).
 
 Ver `apps/website/docs/ARCHITECTURE.md` para la arquitectura del sitio.
 
@@ -117,10 +117,10 @@ Ver [`shared/design-system/README.md`](shared/design-system/README.md) para regl
 
 ### Deploy
 
-El workflow `.github/workflows/deploy.yml` publica `apps/website/` en Cloudflare y en cPanel.
+El workflow `.github/workflows/deploy.yml` publica `apps/website/` en Cloudflare.
 La app de presupuestos se publica por GitHub Pages.
 
-Ver `apps/website/docs/` y `DEPLOY.md` para la configuración de secrets.
+Ver `DEPLOY.md` y `services/website/README.md`.
 
 ### Contacto del negocio
 

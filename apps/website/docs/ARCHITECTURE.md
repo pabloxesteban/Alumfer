@@ -192,8 +192,8 @@ queda en su página y muestra el aviso de enviado).
 
 ## Deploy
 
-GitHub Actions (`.github/workflows/deploy.yml`) publica por FTP a cPanel en cada
-push a `main`. El cache se controla con `.htaccess` + querystrings de versión
+GitHub Actions (`.github/workflows/deploy.yml`) publica en Cloudflare en cada
+push a `main`. El cache se controla con `services/website/build.mjs` + querystrings de versión
 (`?v=N`) en los `<link>`/`<script>`: al cambiar un CSS/JS hay que **subir el
 número de versión** en todas las páginas que lo cargan para invalidar la caché.
 

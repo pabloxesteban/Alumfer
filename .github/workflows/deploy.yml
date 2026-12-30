@@ -1,8 +1,6 @@
 name: Publicar el sitio
 
-# Cada vez que se sube un cambio a la rama main, se publica el sitio en Cloudflare,
-# que es el que ven los visitantes, y en cPanel (Neolo), que queda de respaldo. Son
-# dos trabajos separados: si uno falla, el otro publica igual.
+# Cada vez que se sube un cambio a la rama main, se publica el sitio en Cloudflare.
 on:
   push:
     branches:
@@ -69,33 +67,3 @@ jobs:
         env:
           BEFORE: ${{ github.event.before }}
         run: python3 .github/scripts/indexnow.py
-
-  cpanel:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Descargar el repositorio
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
-
-      - name: Subir archivos por FTP a cPanel
-        uses: SamKirkland/FTP-Deploy-Action@8e83cea8672e3fbcbb9fdafff34debf6ae4c5f65   # v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps            # FTPS = FTP cifrado. Si tu cPanel no lo soporta, cambiá a: ftp
-          port: 21
-          # Solo sube la carpeta del sitio web (monorepo: apps/website/)
-          local-dir: ./apps/website/
-          # Carpeta del servidor donde vive el sitio. En la mayoría de cPanel es public_html/.
-          server-dir: ./public_html/
-          # Archivos que NO se publican en el sitio (uno por línea).
-          exclude: |
-            **/.git*
-            **/.git*/**
-            docs/**
-            tools/**
-            preview-hero.html
-            preview-vidrios.html
-            preview-email-admin.html
-            preview-email-cliente.html

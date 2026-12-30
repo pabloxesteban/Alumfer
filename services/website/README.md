@@ -1,7 +1,7 @@
 # Sitio en Cloudflare
 
 Publica `apps/website/` en un Worker de Cloudflare y reemplaza `enviar.php`.
-alumfer.com.ar sale de acá desde el 30/12/2026. Neolo queda de respaldo y con el correo.
+alumfer.com.ar sale de acá desde el 30/12/2026. En Neolo queda solo el correo.
 
 - `build.mjs` arma `dist/`: copia los archivos públicos sin tocarlos y escribe las
   redirecciones y la caché que hoy están en `.htaccess`.
@@ -49,8 +49,6 @@ Antes de mover la web:
 - `mail` tiene que ser un registro A a la IP de Neolo (DNS only) y el MX apuntar a
   `mail.alumfer.com.ar`. Hoy los dos dependen de `alumfer.com.ar`: moverlo sin esto corta
   el correo.
-- El secret `FTP_SERVER` de GitHub tiene que usar `ftp.alumfer.com.ar` (DNS only) o el
-  nombre del servidor, no `alumfer.com.ar`: el proxy de Cloudflare no pasa FTP.
 - SSL/TLS en modo **Full (strict)**. El certificado de Neolo vence el 23/03/2027 y quizá no
   se renueve con el DNS en Cloudflare: también lo usa el correo. Preguntarle a Neolo cómo
   lo renueva, y no contar con la vuelta atrás después de esa fecha sin revisarlo.
@@ -67,12 +65,13 @@ Al mover la web:
    el proxy hacia Neolo, su firewall podría bloquear las direcciones de Cloudflare.
 4. Cuando todo esté verificado, `"workers_dev": false`.
 
-**Vuelta atrás:** pasar `alumfer.com.ar` y `www` a **DNS only**: las visitas vuelven a Neolo
-en unos 5 minutos.
+**Vuelta atrás:** volver a la versión anterior del Worker (**Deployments** en el panel).
+Mientras exista la cuenta de Neolo también sirve pasar `alumfer.com.ar` y `www` a **DNS
+only**, pero ahí queda el sitio del 30/12/2026.
 
 ## Publicación automática
 
-Cada merge a `main` publica en Cloudflare y en Neolo (`.github/workflows/deploy.yml`), y
+Cada merge a `main` publica en Cloudflare (`.github/workflows/deploy.yml`), y
 después comprueba que se vea esa versión (`/version.txt`) y que el formulario conteste; no
 prueba el envío de correos. Usa el secret `CLOUDFLARE_API_TOKEN` del repo:
 un token propio (no la plantilla, que da permisos de más) con **Workers Scripts: Edit** en la
