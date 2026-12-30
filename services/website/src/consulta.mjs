@@ -20,6 +20,7 @@ const CONSULTAS_POR_IP = [10, DIA];
 const CONFIRMACIONES_POR_EMAIL = [3, DIA];
 const CONFIRMACIONES_TOTALES = [20, DIA];
 const COPIAS_TOTALES = [20, DIA];
+const ESPERA_COPIA = 8000;
 
 function responder(success, message = '') {
   return Response.json({ success, message }, {
@@ -31,7 +32,7 @@ function responder(success, message = '') {
 /** Sin datos personales: solo sirve para encontrar la falla en el panel de Cloudflare. */
 const registrar = (evento, datos) => console.error(JSON.stringify({ evento, ...datos }));
 
-const SIN_COPIA = 'Recibimos tu plano, pero no pudimos mandarte la copia por email.';
+const SIN_COPIA = 'Recibimos tu plano. La copia por email puede no llegarte: si te falta, pedínosla por WhatsApp.';
 const NO_SE_PUDO = 'No se pudo enviar la consulta. Por favor escribinos por WhatsApp.';
 
 export function falla(e) {
@@ -97,10 +98,12 @@ export async function recibirConsulta(request, env, ctx) {
     registrar('confirmacion_omitida', { numero: datos.numero });
     return false;
   };
-  // El diseñador le promete la copia al cliente: se espera para avisarle si no salió.
-  if (adjunto) return responder(true, await confirmar() ? '' : SIN_COPIA);
-  ctx.waitUntil(confirmar());
-  return responder(true);
+  const confirmacion = confirmar();
+  ctx.waitUntil(confirmacion);
+  if (!adjunto) return responder(true);
+  // El diseñador le promete la copia al cliente: se espera un poco para avisarle si no salió.
+  const vencida = new Promise((listo) => setTimeout(listo, ESPERA_COPIA, false));
+  return responder(true, await Promise.race([confirmacion, vencida]) ? '' : SIN_COPIA);
 }
 
 /** Devuelve null si el cuerpo supera el máximo, aunque el pedido no declare su tamaño. */

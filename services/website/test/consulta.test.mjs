@@ -50,7 +50,7 @@ async function mandar(campos, { metodo = 'POST', ip = '1.2.3.4' } = {}) {
   await Promise.all(pendientes);
   return { estado: r.status, tipo: r.headers.get('Content-Type'), ...(await r.json()) };
 }
-const SIN_COPIA = 'Recibimos tu plano, pero no pudimos mandarte la copia por email.';
+const SIN_COPIA = 'Recibimos tu plano. La copia por email puede no llegarte: si te falta, pedínosla por WhatsApp.';
 const pdf = (tamano = 100, inicio = '%PDF-') => new File([inicio, new Uint8Array(tamano - inicio.length)], 'plano.pdf', { type: 'application/pdf' });
 
 test('manda el aviso al taller y la confirmación al cliente', async () => {
@@ -127,6 +127,26 @@ test('si falla la copia del plano, se le avisa al cliente', async () => {
   responderResend = (c) => (c.bcc ? Response.json({ id: 'x' }) : Response.json({ name: 'validation_error' }, { status: 422 }));
   const r = await mandar({ ...PLANO, Plano: pdf() });
   assert.deepEqual([r.estado, r.success, r.message], [200, true, SIN_COPIA]);
+});
+
+test('no espera a la confirmación, y a la copia del plano solo unos segundos', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  globalThis.fetch = async (_, pedido) => (JSON.parse(pedido.body).bcc ? Response.json({ id: 'x' }) : new Promise(() => {}));
+  const pedir = (campos) => {
+    const body = new FormData();
+    for (const [k, v] of Object.entries(campos)) body.set(k, v);
+    return recibirConsulta(new Request('https://x.com/enviar.php', { method: 'POST', body }), env, { waitUntil() {} });
+  };
+  assert.equal((await (await pedir(VALIDA)).json()).message, '');
+  let r;
+  pedir({ ...PLANO, Plano: pdf() }).then((x) => { r = x; });
+  let segundos = 0;
+  for (; !r && segundos < 20; segundos++) {
+    await new Promise((listo) => setImmediate(() => setImmediate(listo)));
+    t.mock.timers.tick(1000);
+  }
+  assert.ok(segundos >= 8 && segundos < 20, `respondió a los ${segundos} s`);
+  assert.deepEqual(await r.json(), { success: true, message: SIN_COPIA });
 });
 
 test('corta un cuerpo enorme aunque no declare el tamaño', async () => {
