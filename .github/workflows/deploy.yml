@@ -57,8 +57,8 @@ jobs:
           for intento in 1 2 3 4 5 6; do
             sleep 5
             if [ "$(curl -fsS -m 15 "https://alumfer.com.ar/version.txt?$GITHUB_SHA" || true)" = "$GITHUB_SHA" ]; then
-              codigo=$(curl -sS -m 15 -o /dev/null -w '%{http_code}' -X POST -d 'Nombre=' https://alumfer.com.ar/enviar.php || true)
-              if [ "$codigo" = 422 ]; then echo "Sitio y formulario responden bien."; exit 0; fi
+              respuesta=$(curl -sS -m 15 -X POST -d 'Nombre=' https://alumfer.com.ar/enviar.php || true)
+              case "$respuesta" in *'Faltan datos obligatorios'*) echo "Sitio y formulario responden bien."; exit 0;; esac
             fi
           done
           echo "::error::alumfer.com.ar no muestra la versión nueva o el formulario no responde."

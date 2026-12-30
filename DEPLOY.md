@@ -1,7 +1,9 @@
-# Despliegue automático a cPanel
+# Despliegue automático
 
-El sitio se publica solo: cada cambio que llega a la rama `main` se sube a cPanel
-por FTP mediante GitHub Actions (ver `.github/workflows/deploy.yml`).
+El sitio se publica solo: cada cambio que llega a la rama `main` se sube a Cloudflare, que
+es lo que ven los visitantes, y por FTP a cPanel, que queda de respaldo (ver
+`.github/workflows/deploy.yml`). Lo de Cloudflare está en
+[`services/website/README.md`](services/website/README.md); esta guía es la de cPanel.
 
 ## Configuración (una sola vez)
 
@@ -11,7 +13,7 @@ por FTP mediante GitHub Actions (ver `.github/workflows/deploy.yml`).
 
    | Nombre        | Valor                                                        |
    |---------------|--------------------------------------------------------------|
-   | `FTP_SERVER`  | El host FTP, ej: `ftp.tudominio.com` (sin `ftp://`)          |
+   | `FTP_SERVER`  | El host FTP, `ftp.tudominio.com`, sin `ftp://`. No el dominio solo: Cloudflare no pasa FTP |
    | `FTP_USERNAME`| El usuario FTP completo, ej: `usuario@tudominio.com`         |
    | `FTP_PASSWORD`| La contraseña de esa cuenta FTP                              |
 
@@ -27,7 +29,7 @@ por FTP mediante GitHub Actions (ver `.github/workflows/deploy.yml`).
 
 - Editás los archivos (HTML, CSS, imágenes, etc.) y los subís a `main`.
 - En la pestaña **Actions** de GitHub vas a ver el despliegue corriendo.
-- Cuando termina (tilde verde), el sitio ya está actualizado en cPanel.
+- Cuando termina (tilde verde), el sitio ya está actualizado en los dos lados.
 
-También podés lanzarlo a mano desde **Actions** → *Deploy a cPanel (FTP)* →
+También podés lanzarlo a mano desde **Actions** → *Publicar el sitio* →
 **Run workflow**.

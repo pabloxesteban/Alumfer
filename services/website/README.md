@@ -94,8 +94,8 @@ La clave de Resend vive en el Worker y no se toca al publicar.
 - La copia a info@ sale en las primeras 20 consultas del día; las demás llegan solo al Gmail.
 - Resend gratis permite 100 correos por día: alcanza para unas 60 consultas. Si se agotan,
   el cliente ve el mensaje de error con WhatsApp y al taller no le llega nada: conviene
-  mirar los registros del Worker si un día no entran consultas. Alguien con varias
-  conexiones puede agotarlo a propósito; si pasa, sumar Turnstile al formulario.
+  mirar los registros del Worker si un día no entran consultas. Si
+  pasa seguido, sumar Turnstile al formulario.
 - Al responder el aviso se usa el email del cliente, sin su nombre.
 
 Los errores de envío quedan en los registros del Worker, sin datos de los clientes.
