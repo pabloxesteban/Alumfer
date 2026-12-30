@@ -55,21 +55,21 @@ Antes de mover la web:
 - SSL/TLS en modo **Full (strict)**. El certificado de Neolo vence el 23/03/2027 y quizá no
   se renueve con el DNS en Cloudflare: también lo usa el correo. Preguntarle a Neolo cómo
   lo renueva, y no contar con la vuelta atrás después de esa fecha sin revisarlo.
-- Apagar **Email Address Obfuscation** y revisar que no se bloqueen los bots de IA:
-  cambiarían el HTML o el acceso que hay hoy.
+- Dejar apagados **RUM** (Speed → Real user monitoring) y **Bot Preference Sync**: el primero
+  agrega un script a cada página y el segundo modifica `robots.txt`. Revisar que no se
+  bloqueen los bots de IA. Email Address Obfuscation no cambió el HTML del Worker.
 
 Al mover la web:
 
-1. Dejar los registros de `alumfer.com.ar` y `www` apuntando a Neolo y pasarlos a
-   **Proxied**. El sitio sigue saliendo de Neolo: verificarlo antes de seguir.
-2. Activar `Always Use HTTPS` y una regla que mande `www` a `https://alumfer.com.ar` con
-   301, conservando la ruta y los parámetros.
-3. Sumar la ruta en `wrangler.jsonc` y publicar:
-   `"routes": [{ "pattern": "alumfer.com.ar/*", "zone_name": "alumfer.com.ar" }]`
+1. Activar `Always Use HTTPS` y una regla que mande `www` a `https://alumfer.com.ar` con
+   301, conservando la ruta y los parámetros. Pasar `www` a **Proxied** y verificarla.
+2. Publicar con la ruta `alumfer.com.ar/*` de `wrangler.jsonc`. No actúa hasta el paso 3.
+3. Pasar `alumfer.com.ar` a **Proxied**. Las visitas van directo al Worker: si pasaran por
+   el proxy hacia Neolo, su firewall podría bloquear las direcciones de Cloudflare.
 4. Cuando todo esté verificado, `"workers_dev": false`.
 
-**Vuelta atrás:** borrar la ruta en el panel; las visitas vuelven a Neolo. Si también falla
-el proxy, pasar los registros a DNS only. Ensayarlo en el paso 3, antes de darlo por bueno.
+**Vuelta atrás:** pasar `alumfer.com.ar` y `www` a **DNS only**: las visitas vuelven a Neolo
+en unos 5 minutos.
 
 Hasta cancelar Neolo, publicar cada cambio en los dos lados: `deploy.yml` y `resenas.yml`
 hoy publican solo por FTP.
