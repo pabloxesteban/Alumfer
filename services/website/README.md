@@ -1,8 +1,7 @@
 # Sitio en Cloudflare
 
 Publica `apps/website/` en un Worker de Cloudflare y reemplaza `enviar.php`.
-**Todavía no está en uso:** alumfer.com.ar sigue en Neolo y se publica por FTP
-(ver `DEPLOY.md`).
+alumfer.com.ar sale de acá desde el 30/12/2026. Neolo queda de respaldo y con el correo.
 
 - `build.mjs` arma `dist/`: copia los archivos públicos sin tocarlos y escribe las
   redirecciones y la caché que hoy están en `.htaccess`.
@@ -71,8 +70,14 @@ Al mover la web:
 **Vuelta atrás:** pasar `alumfer.com.ar` y `www` a **DNS only**: las visitas vuelven a Neolo
 en unos 5 minutos.
 
-Hasta cancelar Neolo, publicar cada cambio en los dos lados: `deploy.yml` y `resenas.yml`
-hoy publican solo por FTP.
+## Publicación automática
+
+Cada merge a `main` publica en Cloudflare y en Neolo (`.github/workflows/deploy.yml`), y
+después comprueba la home y el formulario. Usa el secret `CLOUDFLARE_API_TOKEN` del repo:
+un token propio (no la plantilla, que da permisos de más) con **Workers Scripts: Edit** en la
+cuenta y **Workers Routes: Edit** solo en la zona `alumfer.com.ar`. El permiso de Scripts
+alcanza a todos los Workers de la cuenta: si se filtra, revocarlo en Cloudflare.
+La clave de Resend vive en el Worker y no se toca al publicar.
 
 ## Diferencias con enviar.php
 
