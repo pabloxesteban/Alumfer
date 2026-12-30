@@ -12,7 +12,7 @@
 //
 //  Editar el HTML generado a mano también es válido: este script es solo
 //  una conveniencia para producir/actualizar muchas páginas sin duplicar.
-//  No se publica por FTP (ver exclude en .github/workflows/deploy.yml).
+//  No se publica (ver EXCLUIDOS en services/website/build.mjs).
 // ============================================================
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';

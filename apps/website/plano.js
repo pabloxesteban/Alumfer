@@ -1998,8 +1998,9 @@
       ga('plano_formulario');
       marcarEnvio();
       btn.disabled = false; btn.textContent = lbl;
-      estadoEnvio(`✓ ¡Enviado! Te mandamos una copia del PDF a ${f.Email.value.trim()} y nosotros ya lo tenemos para presupuestarte.`);
-      aviso('Plano enviado. Revisá tu email.');
+      // El mensaje llega solo si recibimos el plano pero la copia al cliente no salió.
+      estadoEnvio(data.message ? '✓ ' + data.message : `✓ ¡Enviado! Te mandamos una copia del PDF a ${f.Email.value.trim()} y nosotros ya lo tenemos para presupuestarte.`);
+      aviso(data.message ? 'Plano enviado.' : 'Plano enviado. Revisá tu email.');
     } catch (err) {
       btn.disabled = false; btn.textContent = lbl;
       alert((err && err.message && err.message.length < 140 ? err.message + '\n\n' : '') + 'No pudimos enviar el plano. Probá por WhatsApp o llamanos al (011) 6336-8643.');

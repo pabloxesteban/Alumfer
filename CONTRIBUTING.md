@@ -16,7 +16,8 @@ explicados.
 
 ## Verificación antes de commitear
 
-No hay tests automatizados. Verificá a mano:
+El formulario tiene pruebas (`node --test services/website/test/*.test.mjs`), que corren en
+cada PR. El resto verificalo a mano:
 
 ```bash
 php -S localhost:8000      # o: python3 -m http.server 8000

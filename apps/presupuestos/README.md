@@ -12,8 +12,8 @@ de una lista de botones grandes, la cantidad va con − y +, las medidas van en
 centímetros y todo lo que se usa poco queda plegado. Letra grande, botones
 grandes y palabras comunes (por ejemplo "vidrio Simple", no "Float").
 
-> **Es de uso interno.** No se publica en alumfer.com.ar: el workflow de FTP
-> solo sube `apps/website/`. Se sirve aparte, por GitHub Pages (ver abajo).
+> **Es de uso interno.** No se publica en alumfer.com.ar: ese workflow
+> solo publica `apps/website/`. Se sirve aparte, por GitHub Pages (ver abajo).
 
 ---
 
@@ -25,7 +25,7 @@ del sitio:
 **<https://pabloxesteban.github.io/Alumfer/apps/presupuestos/>**
 
 Se sirve desde la rama `main`: cada cambio que llegue ahí queda publicado en un
-minuto. No hay que subir nada por FTP.
+minuto. No hay que subir nada a mano.
 
 ### Instalarla como app
 

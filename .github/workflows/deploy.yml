@@ -1,6 +1,6 @@
-name: Deploy a cPanel (FTP)
+name: Publicar el sitio
 
-# Cada vez que se sube un cambio a la rama main, se publica el sitio en cPanel.
+# Cada vez que se sube un cambio a la rama main, se publica el sitio en Cloudflare.
 on:
   push:
     branches:
@@ -8,40 +8,59 @@ on:
   workflow_dispatch: # permite lanzarlo a mano desde la pestaña Actions
 
 concurrency:
-  group: deploy-cpanel
+  group: deploy-${{ github.ref }}   # otra rama no puede cancelar la publicación de main
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
-  deploy:
+  cloudflare:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Descargar el repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
         with:
           fetch-depth: 0   # para saber qué páginas cambiaron (aviso a IndexNow)
+          persist-credentials: false
 
-      - name: Subir archivos por FTP a cPanel
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      - name: Preparar Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4
         with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps            # FTPS = FTP cifrado. Si tu cPanel no lo soporta, cambiá a: ftp
-          port: 21
-          # Solo sube la carpeta del sitio web (monorepo: apps/website/)
-          local-dir: ./apps/website/
-          # Carpeta del servidor donde vive el sitio. En la mayoría de cPanel es public_html/.
-          server-dir: ./public_html/
-          # Archivos que NO se publican en el sitio (uno por línea).
-          exclude: |
-            **/.git*
-            **/.git*/**
-            docs/**
-            tools/**
-            preview-hero.html
-            preview-vidrios.html
-            preview-email-admin.html
-            preview-email-cliente.html
+          node-version: 24
+
+      - name: Probar el formulario
+        run: node --test services/website/test/*.test.mjs
+
+      - name: Instalar wrangler   # aparte, para que la clave no esté presente
+        run: npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/wrangler" wrangler@4.175.0
+
+      - name: Publicar en Cloudflare
+        working-directory: services/website
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 1f3e4dd9961ef597379be57d761fb07e   # no es una clave
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Falta el secret CLOUDFLARE_API_TOKEN: el sitio NO se actualizó. Ver services/website/README.md."
+            exit 1
+          fi
+          "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" deploy
+
+      - name: Comprobar el sitio publicado
+        run: |
+          for intento in 1 2 3 4 5 6; do
+            sleep 5
+            if [ "$(curl -fsS -m 15 "https://alumfer.com.ar/version.txt?$GITHUB_SHA" || true)" = "$GITHUB_SHA" ]; then
+              respuesta=$(curl -sS -m 15 -X POST -d 'Nombre=' https://alumfer.com.ar/enviar.php || true)
+              case "$respuesta" in *'Faltan datos obligatorios'*) echo "Sitio y formulario responden bien."; exit 0;; esac
+            fi
+          done
+          echo "::error::alumfer.com.ar no muestra la versión nueva o el formulario no responde."
+          exit 1
 
       - name: Avisar a Bing y otros buscadores (IndexNow)
         continue-on-error: true   # si falla el aviso, el sitio ya quedó publicado igual
