@@ -17,8 +17,8 @@
     "run_worker_first": ["/enviar.php"]
   },
   "vars": {
-    // Copia oculta de cada consulta. Vaciarla cuando info@ pase a reenviarse al Gmail.
-    "COPIA_A": "info@alumfer.com.ar"
+    // Copia oculta de cada consulta. Vacía: info@ ya se reenvía al Gmail que recibe el aviso.
+    "COPIA_A": ""
   },
   "durable_objects": { "bindings": [
     { "name": "FORMULARIO", "class_name": "Formulario" },

@@ -1,7 +1,7 @@
 # Sitio en Cloudflare
 
 Publica `apps/website/` en un Worker de Cloudflare y reemplaza `enviar.php`.
-alumfer.com.ar sale de acá desde el 30/12/2026. En Neolo queda solo el correo.
+alumfer.com.ar sale de acá desde el 30/12/2026. En Neolo no se publica más.
 
 - `build.mjs` arma `dist/`: copia los archivos públicos sin tocarlos y escribe las
   redirecciones y la caché que hoy están en `.htaccess`.
@@ -30,7 +30,7 @@ original, servir el `public_html` del respaldo con un Apache local (con
    `npx wrangler@4.175.0 secret put RESEND_API_KEY`
 3. `npx wrangler@4.175.0 deploy`. La dirección workers.dev sale con `noindex`.
 4. Probar el formulario con datos propios y el plano desde `/plano/?taller`. Verificar que
-   llegan el aviso, la copia a info@ y la confirmación, y mirar en el panel el uso de CPU
+   llegan el aviso y la confirmación, y mirar en el panel el uso de CPU
    con un PDF grande.
 
 ## Pasar el dominio (pasos 6 y 7)
@@ -90,7 +90,6 @@ La clave de Resend vive en el Worker y no se toca al publicar.
   tope, la consulta entra igual pero sin confirmación. En el diseñador, que promete una
   copia del plano, se le avisa al cliente que la copia no salió (`plano.js` muestra el
   mensaje de la respuesta).
-- La copia a info@ sale en las primeras 20 consultas del día; las demás llegan solo al Gmail.
 - Resend gratis permite 100 correos por día: alcanza para unas 60 consultas. Si se agotan,
   el cliente ve el mensaje de error con WhatsApp y al taller no le llega nada: conviene
   mirar los registros del Worker si un día no entran consultas. Si
@@ -99,5 +98,10 @@ La clave de Resend vive en el Worker y no se toca al publicar.
 
 Los errores de envío quedan en los registros del Worker, sin datos de los clientes.
 
-Cuando info@ se reenvíe al Gmail (paso 8), vaciar `COPIA_A` en `wrangler.jsonc` para no
-recibir cada consulta dos veces.
+## Correo de info@
+
+Desde el 30/12/2026 lo recibe Cloudflare (**Email Routing**), que lo reenvía al Gmail del
+taller. Los tres MX los maneja Cloudflare. Tiene que haber un solo SPF en `alumfer.com.ar`;
+al cerrar Neolo, dejarlo en `v=spf1 include:_spf.mx.cloudflare.net ~all`.
+
+Por eso `COPIA_A` va vacía en `wrangler.jsonc`: con info@, cada consulta llegaría dos veces.
