@@ -13,12 +13,13 @@ const MAX_TEXTO = 50_000; // de sobra para la consulta con el link del plano
 
 const HORA = 3600 * 1000;
 const DIA = 24 * HORA;
-// Resend gratis permite 100 correos por día y cada aviso usa 2 (Gmail y la copia a
-// info@). El tope de confirmaciones deja lugar para 40 avisos diarios.
+// Resend gratis permite 100 correos por día: con 20 confirmaciones y 20 copias a info@
+// quedan 60 avisos al Gmail del taller.
 const PLANOS_POR_IP = [6, HORA];
 const CONSULTAS_POR_IP = [10, DIA];
 const CONFIRMACIONES_POR_EMAIL = [3, DIA];
 const CONFIRMACIONES_TOTALES = [20, DIA];
+const COPIAS_TOTALES = [20, DIA];
 
 function responder(success, message = '') {
   return Response.json({ success, message }, {
@@ -30,6 +31,7 @@ function responder(success, message = '') {
 /** Sin datos personales: solo sirve para encontrar la falla en el panel de Cloudflare. */
 const registrar = (evento, datos) => console.error(JSON.stringify({ evento, ...datos }));
 
+const SIN_COPIA = 'Recibimos tu plano, pero no pudimos mandarte la copia por email.';
 const NO_SE_PUDO = 'No se pudo enviar la consulta. Por favor escribinos por WhatsApp.';
 
 export function falla(e) {
@@ -44,7 +46,8 @@ export async function recibirConsulta(request, env, ctx) {
   if (!form) return responder(false, 'El plano no se pudo adjuntar.');
   const campo = (nombre) => {
     const valor = form.get(nombre);
-    return typeof valor === 'string' ? recortar(valor).slice(0, MAX_TEXTO) : '';
+    const texto = typeof valor === 'string' ? recortar(valor) : '';
+    return texto.length > MAX_TEXTO ? `${texto.slice(0, MAX_TEXTO)}\n[Texto recortado por ser muy largo]` : texto;
   };
 
   const trampa = form.get('botcheck');
@@ -82,17 +85,22 @@ export async function recibirConsulta(request, env, ctx) {
   datos.numero = `${f.anio.slice(2)}${f.mes}${f.dia}-${f.hh}${f.mm}`;
   const adjunto = plano && { filename: `plano-alumfer-${f.anio}-${f.mes}-${f.dia}.pdf`, content: plano };
 
-  // El aviso al taller define el resultado; la confirmación al cliente no lo demora.
-  if (!(await enviarAviso(env, avisoAlTaller(datos, env.COPIA_A), adjunto, datos.numero))) {
+  // El aviso al taller define el resultado.
+  const copia = env.COPIA_A && await permitido(env, 'copias', COPIAS_TOTALES) ? env.COPIA_A : '';
+  if (!(await enviarAviso(env, avisoAlTaller(datos, copia), adjunto, datos.numero))) {
     return responder(false, NO_SE_PUDO);
   }
-  if (await hayCupoParaConfirmar(env, datos.email)) {
-    ctx.waitUntil(enviar(env, confirmacionAlCliente(datos, Boolean(adjunto)), adjunto, datos.numero, 'confirmacion'));
-    return responder(true);
-  }
-  registrar('confirmacion_omitida', { numero: datos.numero });
-  // El diseñador le promete la copia al cliente: si no sale, hay que decírselo.
-  return adjunto ? responder(false, 'Recibimos tu plano, pero no pudimos mandarte la copia por email.') : responder(true);
+  const confirmar = async () => {
+    if (await hayCupoParaConfirmar(env, datos.email)) {
+      return await enviar(env, confirmacionAlCliente(datos, Boolean(adjunto)), adjunto, datos.numero, 'confirmacion') === 200;
+    }
+    registrar('confirmacion_omitida', { numero: datos.numero });
+    return false;
+  };
+  // El diseñador le promete la copia al cliente: se espera para avisarle si no salió.
+  if (adjunto) return responder(true, await confirmar() ? '' : SIN_COPIA);
+  ctx.waitUntil(confirmar());
+  return responder(true);
 }
 
 /** Devuelve null si el cuerpo supera el máximo, aunque el pedido no declare su tamaño. */
@@ -113,14 +121,14 @@ async function leerFormulario(request) {
   }
 }
 
-/** Con IPv6 cada casa recibe un bloque /64 entero: se cuenta el bloque, no la dirección. */
+/** Con IPv6 una conexión puede recibir hasta un bloque /56: se cuenta el bloque, no la dirección. */
 export function claveIp(ip) {
   if (!ip.includes(':')) return ip;
   const [inicio, fin] = ip.toLowerCase().split('::');
   const a = inicio ? inicio.split(':') : [];
   const b = fin ? fin.split(':') : [];
   const grupos = fin === undefined ? a : [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b];
-  return grupos.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':');
+  return [...grupos.slice(0, 3), (grupos[3] ?? '').padStart(4, '0').slice(0, 2)].map((g) => g.replace(/^0+(?=.)/, '')).join(':');
 }
 
 /** Si el contador falla, deja pasar: es peor perder una consulta. */

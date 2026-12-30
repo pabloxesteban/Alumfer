@@ -34,8 +34,9 @@ test('solo /enviar.php va al formulario; el resto son archivos', async () => {
     ASSETS: { fetch: async () => new Response('archivo') },
     FORMULARIO: { idFromName: (n) => n, get: () => ({ fetch: async () => new Response('formulario') }) },
   };
-  const pedir = async (ruta) => (await worker.fetch(new Request(`https://x.com${ruta}`), env)).text();
-  assert.equal(await pedir('/enviar.php?a=1'), 'formulario');
+  const pedir = async (ruta, method = 'GET') => (await worker.fetch(new Request(`https://x.com${ruta}`, { method }), env)).text();
+  assert.equal(await pedir('/enviar.php?a=1', 'POST'), 'formulario');
+  assert.match(await pedir('/enviar.php'), /Método no permitido/);
   assert.equal(await pedir('/no-existe'), 'archivo');
 });
 

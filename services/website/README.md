@@ -79,10 +79,13 @@ hoy publican solo por FTP.
 - Máximo de 10 consultas por día desde la misma conexión.
 - Máximo de confirmaciones a clientes: 3 por día al mismo email y 20 en total. Pasado el
   tope, la consulta entra igual pero sin confirmación. En el diseñador, que promete una
-  copia del plano, se le avisa al cliente que la copia no salió.
-- Resend gratis permite 100 correos por día y cada aviso usa 2. Si se agotan, el cliente ve
-  el mensaje de error con WhatsApp y al taller no le llega nada: conviene mirar los
-  registros del Worker si un día no entran consultas.
+  copia del plano, se le avisa al cliente que la copia no salió (`plano.js` muestra el
+  mensaje de la respuesta).
+- La copia a info@ sale en las primeras 20 consultas del día; las demás llegan solo al Gmail.
+- Resend gratis permite 100 correos por día: alcanza para unas 60 consultas. Si se agotan,
+  el cliente ve el mensaje de error con WhatsApp y al taller no le llega nada: conviene
+  mirar los registros del Worker si un día no entran consultas. Alguien con varias
+  conexiones puede agotarlo a propósito; si pasa, sumar Turnstile al formulario.
 - Al responder el aviso se usa el email del cliente, sin su nombre.
 
 Los errores de envío quedan en los registros del Worker, sin datos de los clientes.

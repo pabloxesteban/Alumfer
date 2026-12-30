@@ -13,6 +13,7 @@ export class Formulario extends DurableObject {
 export default {
   async fetch(request, env) {
     if (new URL(request.url).pathname === '/enviar.php') {
+      if (request.method !== 'POST') return recibirConsulta(request, env);
       const id = env.FORMULARIO.idFromName(claveIp(request.headers.get('CF-Connecting-IP') ?? ''));
       try {
         return await env.FORMULARIO.get(id).fetch(request);

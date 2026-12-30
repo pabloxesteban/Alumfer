@@ -50,6 +50,7 @@ async function mandar(campos, { metodo = 'POST', ip = '1.2.3.4' } = {}) {
   await Promise.all(pendientes);
   return { estado: r.status, tipo: r.headers.get('Content-Type'), ...(await r.json()) };
 }
+const SIN_COPIA = 'Recibimos tu plano, pero no pudimos mandarte la copia por email.';
 const pdf = (tamano = 100, inicio = '%PDF-') => new File([inicio, new Uint8Array(tamano - inicio.length)], 'plano.pdf', { type: 'application/pdf' });
 
 test('manda el aviso al taller y la confirmación al cliente', async () => {
@@ -115,10 +116,17 @@ test('acepta 6 planos por hora y 10 consultas por día de la misma IP', async ()
 
 test('sin cupo para la copia, el plano llega al taller y se le avisa al cliente', async () => {
   usos.set('confirmaciones', 20);
-  assert.equal((await mandar({ ...PLANO, Plano: pdf() })).message, 'Recibimos tu plano, pero no pudimos mandarte la copia por email.');
+  const r = await mandar({ ...PLANO, Plano: pdf() });
+  assert.deepEqual([r.estado, r.success, r.message], [200, true, SIN_COPIA]);
   assert.equal(enviados.length, 1);
   assert.ok(enviados[0].attachments);
   assert.match(registros.join(), /confirmacion_omitida/);
+});
+
+test('si falla la copia del plano, se le avisa al cliente', async () => {
+  responderResend = (c) => (c.bcc ? Response.json({ id: 'x' }) : Response.json({ name: 'validation_error' }, { status: 422 }));
+  const r = await mandar({ ...PLANO, Plano: pdf() });
+  assert.deepEqual([r.estado, r.success, r.message], [200, true, SIN_COPIA]);
 });
 
 test('corta un cuerpo enorme aunque no declare el tamaño', async () => {
@@ -140,6 +148,7 @@ test('corta un cuerpo enorme aunque no declare el tamaño', async () => {
 test('acorta los textos exagerados', async () => {
   await mandar({ ...VALIDA, Consulta: '"'.repeat(1_000_000) });
   assert.ok(enviados[0].html.length < 400_000);
+  assert.match(enviados[0].html, /Texto recortado por ser muy largo/);
 });
 
 test('espera si Resend todavía procesa el primer intento', async () => {
@@ -152,8 +161,10 @@ test('las confirmaciones tienen tope, los avisos siguen', async () => {
   for (let i = 0; i < 4; i++) await mandar(VALIDA);
   assert.equal(enviados.filter((c) => c.to[0] === 'ana@correo.com').length, 3);
   for (let i = 0; i < 25; i++) await mandar({ ...VALIDA, Email: `c${i}@correo.com` }, { ip: `9.9.9.${i}` });
-  assert.equal(enviados.filter((c) => c.bcc).length, 29);
-  assert.equal(enviados.filter((c) => !c.bcc).length, 20);
+  const avisos = enviados.filter((c) => c.to[0] === 'alumfercarpinteria@gmail.com');
+  assert.equal(avisos.length, 29);
+  assert.equal(avisos.filter((c) => c.bcc).length, 20);
+  assert.equal(enviados.length - avisos.length, 20);
 });
 
 test('si el aviso falla, lo dice y no confirma al cliente', async () => {
@@ -193,5 +204,7 @@ test('un nombre con saltos de línea no rompe el asunto', async () => {
 test('agrupa las IPv6 por bloque', () => {
   assert.equal(claveIp('1.2.3.4'), '1.2.3.4');
   assert.equal(claveIp('2800:0810:abcd:12::1'), claveIp('2800:810:abcd:12:9:8:7:6'));
-  assert.equal(claveIp('::1'), '0:0:0:0');
+  assert.equal(claveIp('2800:810:abcd:12ff::1'), claveIp('2800:810:abcd:1200::1'));
+  assert.notEqual(claveIp('2800:810:abcd:1200::1'), claveIp('2800:810:abcd:1300::1'));
+  assert.equal(claveIp('::1'), claveIp('0:0:0:ff::2'));
 });
